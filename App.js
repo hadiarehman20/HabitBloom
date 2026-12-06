@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -22,6 +21,7 @@ const COLORS = {
   text: '#554E49',
   white: '#FFFFFF',
 };
+
 export default function App() {
   const [screen, setScreen] = useState('home');
 
@@ -30,7 +30,6 @@ export default function App() {
   const [fullName, setFullName] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
-  // Habit states
   const [habits, setHabits] = useState([]);
   const [editingHabit, setEditingHabit] = useState(null);
 
@@ -39,20 +38,38 @@ export default function App() {
   const openHome = () => setScreen('home');
   const openRegister = () => setScreen('register');
   const openDashboard = () => setScreen('dashboard');
+  const openMyHabits = () => setScreen('habits');
+  const openProgress = () => setScreen('progress');
+  const openCalendar = () => setScreen('calendar');
+  const openWellness = () => setScreen('wellness');
 
-  // Open Add Habit screen
   const openAddHabit = () => {
     setEditingHabit(null);
     setScreen('addHabit');
   };
 
-  // Save new habit or update existing habit
+  // Toggle habit completion
+  const toggleHabit = (id) => {
+    setHabits(previous =>
+      previous.map(habit =>
+        habit.id === id
+          ? { ...habit, completed: !habit.completed }
+          : habit
+      )
+    );
+  };
+
+  // Save or update habit
   const saveHabit = (habitData) => {
     if (editingHabit) {
       setHabits(previous =>
         previous.map(habit =>
           habit.id === editingHabit.id
-            ? { ...habitData, id: editingHabit.id, completed: editingHabit.completed }
+            ? {
+                ...habitData,
+                id: editingHabit.id,
+                completed: editingHabit.completed,
+              }
             : habit
         )
       );
@@ -134,10 +151,25 @@ export default function App() {
         />
       ) : screen === 'addHabit' ? (
         <AddHabitScreen
-          onBack={() => setScreen('dashboard')}
+          onBack={openDashboard}
           onSave={saveHabit}
           editingHabit={editingHabit}
         />
+      ) : screen === 'habits' ? (
+        <MyHabitsScreen
+          habits={habits}
+          onBack={openDashboard}
+          onAddHabit={openAddHabit}
+          onEditHabit={editHabit}
+          onDeleteHabit={deleteHabit}
+          onToggleHabit={toggleHabit}
+        />
+      ) : screen === 'progress' ? (
+        <ProgressScreen habits={habits} onBack={openDashboard} />
+      ) : screen === 'calendar' ? (
+        <CalendarScreen habits={habits} onBack={openDashboard} />
+      ) : screen === 'wellness' ? (
+        <WellnessScreen onBack={openDashboard} />
       ) : (
         <DashboardScreen
           name={fullName || 'Bloom'}
@@ -147,6 +179,10 @@ export default function App() {
           onAddHabit={openAddHabit}
           onEditHabit={editHabit}
           onDeleteHabit={deleteHabit}
+          onViewHabits={openMyHabits}
+          onViewProgress={openProgress}
+          onViewCalendar={openCalendar}
+          onViewWellness={openWellness}
         />
       )}
     </SafeAreaView>
@@ -208,7 +244,7 @@ function HomeScreen({ onLogin, onGetStarted }) {
               onPress={onGetStarted}
             >
               <Text style={styles.primaryButtonText}>
-                Get Started →
+                Get Started
               </Text>
             </Pressable>
 
@@ -230,85 +266,50 @@ function HomeScreen({ onLogin, onGetStarted }) {
         />
       </View>
 
-      {/* Inspirational Quote */}
+      {/* Quote */}
       <View style={styles.quoteSection}>
-        <Text style={styles.smallQuote}>
-          Little by little ♡
+        <Text style={styles.quoteText}>
+          "Small steps every day lead to big changes."
         </Text>
-
-        <View style={styles.quoteBox}>
-          <Text style={styles.quoteText}>
-            ❝ Small, consistent actions create the biggest
-            changes. ✿
-          </Text>
-        </View>
+        <Text style={styles.quoteAuthor}>— HabitBloom</Text>
       </View>
 
       {/* Features */}
       <View style={styles.featuresSection}>
-        <Text style={styles.featureEyebrow}>
-          ✿ WHAT YOU CAN DO ✿
+        <Text style={styles.sectionTitle}>
+          A Little Growth Every Day
         </Text>
 
-        <Text style={styles.featuresHeading}>
-          Make Every Day{' '}
-          <Text style={styles.maroonText}>Count</Text>
-        </Text>
-
-        <Text style={styles.featuresSubtitle}>
-          Everything you need to build a better daily routine.
-        </Text>
-
-        <View style={styles.featureCards}>
-          <View style={[styles.featureCard, styles.sageCard]}>
-            <Text style={styles.featureIcon}>✓</Text>
-            <View style={styles.featureContent}>
-              <Text style={styles.featureTitle}>Build Habits</Text>
-              <Text style={styles.featureDescription}>
-                Create meaningful daily habits and develop
-                positive routines.
-              </Text>
-            </View>
-            <Text style={styles.decorativeFlower}>✿</Text>
-          </View>
-
-          <View style={[styles.featureCard, styles.pinkCard]}>
-            <Text style={styles.featureIcon}>↗</Text>
-            <View style={styles.featureContent}>
-              <Text style={styles.featureTitle}>Track Progress</Text>
-              <Text style={styles.featureDescription}>
-                Monitor your daily achievements and celebrate
-                your progress.
-              </Text>
-            </View>
-            <Text style={styles.decorativeFlower}>✿</Text>
-          </View>
-
-          <View style={[styles.featureCard, styles.lavenderCard]}>
-            <Text style={styles.featureIcon}>♡</Text>
-            <View style={styles.featureContent}>
-              <Text style={styles.featureTitle}>Grow Together</Text>
-              <Text style={styles.featureDescription}>
-                Join challenges with friends and motivate
-                each other.
-              </Text>
-            </View>
-            <Text style={styles.decorativeFlower}>✿</Text>
-          </View>
+        <View style={styles.featureCard}>
+          <Text style={styles.featureIcon}>🌱</Text>
+          <Text style={styles.featureTitle}>Build Habits</Text>
+          <Text style={styles.featureDescription}>
+            Create meaningful routines and take small steps
+            towards becoming your best self.
+          </Text>
         </View>
-      </View>
 
-      {/* Footer */}
-      <View style={styles.footer}>
-        <Text style={styles.footerLogo}>✿ HabitBloom</Text>
-        <Text style={styles.footerText}>
-          Small steps. Beautiful growth. ♡
-        </Text>
+        <View style={styles.featureCard}>
+          <Text style={styles.featureIcon}>🌷</Text>
+          <Text style={styles.featureTitle}>Track Progress</Text>
+          <Text style={styles.featureDescription}>
+            Celebrate your consistency and see how far
+            you have grown.
+          </Text>
+        </View>
+
+        <View style={styles.featureCard}>
+          <Text style={styles.featureIcon}>🦋</Text>
+          <Text style={styles.featureTitle}>Grow Together</Text>
+          <Text style={styles.featureDescription}>
+            Make space for balance, wellness and a better
+            everyday routine.
+          </Text>
+        </View>
       </View>
     </ScrollView>
   );
 }
-
 // LOGIN SCREEN
 function LoginScreen({
   onBack,
@@ -320,113 +321,73 @@ function LoginScreen({
 }) {
   const handleLogin = () => {
     if (!email.trim() || !password.trim()) {
-      Alert.alert(
-        'Missing Details',
-        'Please enter your email and password.'
-      );
+      Alert.alert('Missing Information', 'Please enter your email and password.');
       return;
     }
 
+    // UI prototype: no backend authentication yet.
     onSuccess();
-  };
-
-  const handleForgotPassword = () => {
-    Alert.alert(
-      'Forgot Password',
-      'Password recovery will be added later.'
-    );
   };
 
   return (
     <ScrollView
       style={styles.container}
-      contentContainerStyle={styles.loginPage}
-      keyboardShouldPersistTaps="handled"
+      contentContainerStyle={styles.authContainer}
       showsVerticalScrollIndicator={false}
     >
-      {/* Logo */}
-      <Pressable onPress={onBack}>
-        <Text style={styles.logo}>HabitBloom</Text>
+      <Pressable onPress={onBack} style={styles.backButton}>
+        <Text style={styles.backButtonText}>← Back to Home</Text>
       </Pressable>
 
-      {/* Flower Decoration */}
-      <Text style={styles.loginFlower}>🌷</Text>
+      <View style={styles.authCard}>
+        <Text style={styles.authLogo}>HabitBloom 🌷</Text>
 
-      {/* Heading */}
-      <Text style={styles.loginHeading}>
-        Welcome Back!
-      </Text>
+        <Text style={styles.authTitle}>Welcome Back!</Text>
 
-      <Text style={styles.loginSubtitle}>
-        Your journey of growth continues here.
-      </Text>
-
-      {/* Login Form */}
-      <View style={styles.loginCard}>
-        <Text style={styles.inputLabel}>
-          Email Address
+        <Text style={styles.authSubtitle}>
+          Your journey of growth continues here.
         </Text>
 
+        <Text style={styles.inputLabel}>Email Address</Text>
         <TextInput
-          style={styles.input}
+          style={styles.authInput}
           placeholder="Enter your email"
-          placeholderTextColor="#A49A91"
-          value={email}
-          onChangeText={setEmail}
+          placeholderTextColor="#A49A93"
           keyboardType="email-address"
           autoCapitalize="none"
-          autoCorrect={false}
+          value={email}
+          onChangeText={setEmail}
         />
 
-        <Text style={styles.inputLabel}>
-          Password
-        </Text>
-
+        <Text style={styles.inputLabel}>Password</Text>
         <TextInput
-          style={styles.input}
+          style={styles.authInput}
           placeholder="Enter your password"
-          placeholderTextColor="#A49A91"
+          placeholderTextColor="#A49A93"
+          secureTextEntry
           value={password}
           onChangeText={setPassword}
-          secureTextEntry
         />
 
-        {/* Forgot Password */}
         <Pressable
-          style={styles.forgotButton}
-          onPress={handleForgotPassword}
-        >
-          <Text style={styles.forgotText}>
-            Forgot Password?
-          </Text>
-        </Pressable>
-
-        {/* Login Button */}
-        <Pressable
-          style={styles.primaryLoginButton}
+          style={styles.authPrimaryButton}
           onPress={handleLogin}
         >
-          <Text style={styles.primaryButtonText}>
+          <Text style={styles.authPrimaryButtonText}>
             Login
           </Text>
         </Pressable>
-      </View>
 
-      {/* Quote */}
-      <Text style={styles.loginQuote}>
-        "Trust the timing of your bloom."
-      </Text>
-
-      {/* Back to Home */}
-      <Pressable onPress={onBack}>
-        <Text style={styles.backHome}>
-          ← Back to Home
+        <Text style={styles.authFooter}>
+          Small steps lead to beautiful changes. ✿
         </Text>
-      </Pressable>
+      </View>
     </ScrollView>
   );
-}// REGISTER SCREEN
+}
 
+
+// REGISTER SCREEN
 function RegisterScreen({
   onBack,
   onLogin,
@@ -440,281 +401,122 @@ function RegisterScreen({
   confirmPassword,
   setConfirmPassword,
 }) {
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-
-  const passwordChecks = [
-    password.length >= 8,
-    /[A-Z]/.test(password),
-    /[0-9]/.test(password),
-    /[^A-Za-z0-9]/.test(password),
-  ];
-
-  const strength = passwordChecks.filter(Boolean).length;
-
-  const strengthLabels = ['Not entered', 'Weak', 'Fair', 'Good', 'Strong'];
-
-  const strengthColors = [
-    '#D8D0C8',
-    '#C66B70',
-    '#D69B58',
-    '#8DA477',
-    COLORS.green,
-  ];
-
   const handleRegister = () => {
-    if (!fullName.trim() || !email.trim() || !password || !confirmPassword) {
-      Alert.alert('Missing Details', 'Please complete all fields.');
+    if (
+      !fullName.trim() ||
+      !email.trim() ||
+      !password.trim() ||
+      !confirmPassword.trim()
+    ) {
+      Alert.alert(
+        'Missing Information',
+        'Please fill in all the fields.'
+      );
       return;
     }
 
-    if (password.length < 8) {
-      Alert.alert('Weak Password', 'Password must contain at least 8 characters.');
+    if (password.length < 6) {
+      Alert.alert(
+        'Weak Password',
+        'Password must contain at least 6 characters.'
+      );
       return;
     }
 
     if (password !== confirmPassword) {
-      Alert.alert('Password Mismatch', 'Your passwords do not match.');
+      Alert.alert(
+        'Password Mismatch',
+        'Your passwords do not match.'
+      );
       return;
     }
 
-    Alert.alert(
-      'HabitBloom',
-      'Registration UI is ready. Account creation will be connected later.'
-    );
+    // UI prototype: no backend account creation yet.
+    onSuccess();
   };
 
   return (
     <ScrollView
       style={styles.container}
-      contentContainerStyle={styles.registerPage}
-      keyboardShouldPersistTaps="handled"
+      contentContainerStyle={styles.authContainer}
       showsVerticalScrollIndicator={false}
     >
+      <Pressable onPress={onBack} style={styles.backButton}>
+        <Text style={styles.backButtonText}>← Back to Home</Text>
+      </Pressable>
 
-      {/* Header */}
-      <View style={styles.registerTopBar}>
-        <Pressable onPress={onBack} style={styles.registerBackButton}>
-          <Text style={styles.registerBackText}>‹</Text>
-        </Pressable>
+      <View style={styles.authCard}>
+        <Text style={styles.authLogo}>HabitBloom 🌷</Text>
 
-        <Text style={styles.registerLogo}>HabitBloom</Text>
+        <Text style={styles.authTitle}>Create Account</Text>
 
-        <Text style={styles.registerFlower}>✿</Text>
-      </View>
-
-      {/* Decorative Hero */}
-      <View style={styles.registerHero}>
-
-        <Text style={styles.registerEyebrow}>
-          A LITTLE STEP, A NEW BEGINNING
+        <Text style={styles.authSubtitle}>
+          Begin your journey towards a healthier, happier you.
         </Text>
 
-        <Text style={styles.registerHeading}>
-          Let's make room{"\n"}
-          to <Text style={styles.registerHeadingAccent}>bloom.</Text>
-        </Text>
+        <Text style={styles.inputLabel}>Full Name</Text>
+        <TextInput
+          style={styles.authInput}
+          placeholder="Enter your full name"
+          placeholderTextColor="#A49A93"
+          value={fullName}
+          onChangeText={setFullName}
+        />
 
-        <Text style={styles.registerSubtitle}>
-          Create your space, nurture your routines,
-          and celebrate every little win.
-        </Text>
+        <Text style={styles.inputLabel}>Email Address</Text>
+        <TextInput
+          style={styles.authInput}
+          placeholder="Enter your email"
+          placeholderTextColor="#A49A93"
+          keyboardType="email-address"
+          autoCapitalize="none"
+          value={email}
+          onChangeText={setEmail}
+        />
 
-        <Text style={styles.registerDecoration}>🌷</Text>
+        <Text style={styles.inputLabel}>Password</Text>
+        <TextInput
+          style={styles.authInput}
+          placeholder="Create a password"
+          placeholderTextColor="#A49A93"
+          secureTextEntry
+          value={password}
+          onChangeText={setPassword}
+        />
 
-        <Text style={styles.registerLeaf}>❧</Text>
+        <Text style={styles.inputLabel}>Confirm Password</Text>
+        <TextInput
+          style={styles.authInput}
+          placeholder="Confirm your password"
+          placeholderTextColor="#A49A93"
+          secureTextEntry
+          value={confirmPassword}
+          onChangeText={setConfirmPassword}
+        />
 
-      </View>
-
-      {/* Registration Form */}
-      <View style={styles.registerCard}>
-
-        <View style={styles.registerCardHeadingRow}>
-          <View>
-            <Text style={styles.registerCardTitle}>
-              Create Your Account
-            </Text>
-
-            <Text style={styles.registerCardSubtitle}>
-              Your journey starts here.
-            </Text>
-          </View>
-
-          <View style={styles.registerStepBadge}>
-            <Text style={styles.registerStepNumber}>01</Text>
-            <Text style={styles.registerStepLabel}>START</Text>
-          </View>
-        </View>
-
-        <Text style={styles.registerInputLabel}>FULL NAME</Text>
-
-        <View style={styles.registerInputWrap}>
-          <Text style={styles.registerInputIcon}>♙</Text>
-
-          <TextInput
-            style={styles.registerInput}
-            placeholder="Enter your full name"
-            placeholderTextColor="#A49A91"
-            value={fullName}
-            onChangeText={setFullName}
-            autoCapitalize="words"
-          />
-        </View>
-
-        <Text style={styles.registerInputLabel}>EMAIL ADDRESS</Text>
-
-        <View style={styles.registerInputWrap}>
-          <Text style={styles.registerInputIcon}>✉</Text>
-
-          <TextInput
-            style={styles.registerInput}
-            placeholder="Enter your email"
-            placeholderTextColor="#A49A91"
-            value={email}
-            onChangeText={setEmail}
-            keyboardType="email-address"
-            autoCapitalize="none"
-          />
-        </View>
-
-        <Text style={styles.registerInputLabel}>PASSWORD</Text>
-
-        <View style={styles.registerInputWrap}>
-          <Text style={styles.registerInputIcon}>♧</Text>
-
-          <TextInput
-            style={styles.registerInput}
-            placeholder="Create a password"
-            placeholderTextColor="#A49A91"
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry={!showPassword}
-            autoCapitalize="none"
-          />
-
-          <Pressable onPress={() => setShowPassword(!showPassword)}>
-            <Text style={styles.registerShowText}>
-              {showPassword ? 'HIDE' : 'SHOW'}
-            </Text>
-          </Pressable>
-        </View>
-
-        {/* Password Strength */}
-        <View style={styles.passwordStrengthHeader}>
-          <Text style={styles.passwordStrengthTitle}>
-            Password strength
-          </Text>
-
-          <Text
-            style={[
-              styles.passwordStrengthValue,
-              { color: strengthColors[strength] },
-            ]}
-          >
-            {strengthLabels[strength]}
-          </Text>
-        </View>
-
-        <View style={styles.passwordStrengthTrack}>
-          {[1, 2, 3, 4].map((item) => (
-            <View
-              key={item}
-              style={[
-                styles.passwordStrengthSegment,
-                {
-                  backgroundColor:
-                    strength >= item
-                      ? strengthColors[strength]
-                      : '#EDE7E0',
-                },
-              ]}
-            />
-          ))}
-        </View>
-
-        <Text style={styles.passwordHint}>
-          Use 8+ characters, including a number and a symbol.
-        </Text>
-
-        <Text style={styles.registerInputLabel}>CONFIRM PASSWORD</Text>
-
-        <View style={styles.registerInputWrap}>
-          <Text style={styles.registerInputIcon}>♧</Text>
-
-          <TextInput
-            style={styles.registerInput}
-            placeholder="Confirm your password"
-            placeholderTextColor="#A49A91"
-            value={confirmPassword}
-            onChangeText={setConfirmPassword}
-            secureTextEntry={!showConfirmPassword}
-            autoCapitalize="none"
-          />
-
-          <Pressable
-            onPress={() => setShowConfirmPassword(!showConfirmPassword)}
-          >
-            <Text style={styles.registerShowText}>
-              {showConfirmPassword ? 'HIDE' : 'SHOW'}
-            </Text>
-          </Pressable>
-        </View>
-
-        {/* Create Account */}
         <Pressable
-          style={styles.registerCreateButton}
+          style={styles.authPrimaryButton}
           onPress={handleRegister}
         >
-          <Text style={styles.registerCreateButtonText}>
-            Create My Account →
+          <Text style={styles.authPrimaryButtonText}>
+            Create Account
           </Text>
         </Pressable>
-
-        {/* Google Sign Up */}
-        <View style={styles.registerDividerRow}>
-          <View style={styles.registerDivider} />
-          <Text style={styles.registerOrText}>OR JOIN WITH</Text>
-          <View style={styles.registerDivider} />
-        </View>
-
-        <Pressable
-          style={styles.googleButton}
-          onPress={() =>
-            Alert.alert('Google Sign Up', 'Google sign-up will be added later.')
-          }
-        >
-          <Text style={styles.googleG}>G</Text>
-          <Text style={styles.googleButtonText}>
-            Continue with Google
-          </Text>
-        </Pressable>
-
-        <Text style={styles.registerTerms}>
-          By creating an account, you agree to our Terms and Privacy Policy.
-        </Text>
-
-      </View>
-
-      {/* Existing Account */}
-      <View style={styles.registerLoginRow}>
-        <Text style={styles.registerLoginText}>
-          Already have an account? 
-        </Text>
 
         <Pressable onPress={onLogin}>
-          <Text style={styles.registerLoginLink}> Login</Text>
+          <Text style={styles.authSwitchText}>
+            Already have an account? Login
+          </Text>
         </Pressable>
+
+        <Text style={styles.authFooter}>
+          Every little step is a new beginning. ✿
+        </Text>
       </View>
-
-      <Text style={styles.registerQuote}>
-        "Every flower blooms in its own time."
-      </Text>
-
     </ScrollView>
   );
 }
-//dashboard
-
+// DASHBOARD SCREEN
 function DashboardScreen({
   name,
   email,
@@ -723,8 +525,14 @@ function DashboardScreen({
   onAddHabit,
   onEditHabit,
   onDeleteHabit,
+  onViewHabits,
+  onViewProgress,
+  onViewCalendar,
+  onViewWellness,
 }) {
-  const completed = habits.filter(habit => habit.completed).length;
+  const completed = habits.filter(
+    habit => habit.completed
+  ).length;
 
   const progress = habits.length > 0
     ? Math.round((completed / habits.length) * 100)
@@ -780,6 +588,15 @@ function DashboardScreen({
           Make today count
         </Text>
 
+        <Pressable
+          style={styles.secondaryButton}
+          onPress={onViewHabits}
+        >
+          <Text style={styles.secondaryButtonText}>
+            View All My Habits →
+          </Text>
+        </Pressable>
+
         {habits.length === 0 ? (
           <Text style={styles.dashboardCardSubtitle}>
             No habits yet. Start by adding your first habit! 🌱
@@ -789,7 +606,7 @@ function DashboardScreen({
             <View key={habit.id} style={styles.habitRow}>
               <View style={{ flex: 1 }}>
                 <Text style={styles.dashboardGoal}>
-                  {habit.completed ? '☑' : '□'}  {habit.name}
+                  {habit.completed ? '☑' : '□'} {habit.name}
                 </Text>
 
                 <Text style={styles.dashboardCardSubtitle}>
@@ -841,6 +658,44 @@ function DashboardScreen({
         </Text>
       </View>
 
+      {/* Navigation to other screens */}
+      <View style={styles.dashboardCard}>
+        <Text style={styles.dashboardCardTitle}>
+          Explore Your Growth
+        </Text>
+
+        <Text style={styles.dashboardCardSubtitle}>
+          Your habits, routines and wellbeing in one place.
+        </Text>
+
+        <Pressable
+          style={styles.featureNavButton}
+          onPress={onViewProgress}
+        >
+          <Text style={styles.featureNavIcon}>📈</Text>
+          <Text style={styles.featureNavText}>View Progress</Text>
+          <Text style={styles.featureNavArrow}>→</Text>
+        </Pressable>
+
+        <Pressable
+          style={styles.featureNavButton}
+          onPress={onViewCalendar}
+        >
+          <Text style={styles.featureNavIcon}>🗓️</Text>
+          <Text style={styles.featureNavText}>Habit Calendar</Text>
+          <Text style={styles.featureNavArrow}>→</Text>
+        </Pressable>
+
+        <Pressable
+          style={styles.featureNavButton}
+          onPress={onViewWellness}
+        >
+          <Text style={styles.featureNavIcon}>🌿</Text>
+          <Text style={styles.featureNavText}>Wellness Corner</Text>
+          <Text style={styles.featureNavArrow}>→</Text>
+        </Pressable>
+      </View>
+
       {/* Wellness Corner */}
       <Text style={styles.dashboardSectionTitle}>
         Your Wellness Corner
@@ -881,89 +736,819 @@ function DashboardScreen({
     </ScrollView>
   );
 }
-
-function AddHabitScreen({ onBack, onSave, editingHabit }) {
+// ADD / EDIT HABIT SCREEN
+function AddHabitScreen({
+  onBack,
+  onSave,
+  editingHabit,
+}) {
   const [habitName, setHabitName] = useState(
-    editingHabit?.name || ''
+    editingHabit ? editingHabit.name : ''
   );
 
   const [category, setCategory] = useState(
-    editingHabit?.category || ''
+    editingHabit ? editingHabit.category : 'Personal Growth'
   );
 
+  const categories = [
+    'Health',
+    'Fitness',
+    'Personal Growth',
+    'Mindfulness',
+    'Study',
+    'Lifestyle',
+  ];
+
   const handleSave = () => {
-    if (!habitName.trim() || !category.trim()) {
+    if (!habitName.trim()) {
       Alert.alert(
-        'Missing Details',
-        'Please enter a habit name and category.'
+        'Habit Name Required',
+        'Please enter a name for your habit.'
       );
       return;
     }
 
     onSave({
       name: habitName.trim(),
-      category: category.trim(),
+      category,
     });
   };
 
   return (
     <ScrollView
       style={styles.container}
-      contentContainerStyle={styles.dashboardPage}
-      keyboardShouldPersistTaps="handled"
+      contentContainerStyle={styles.authContainer}
       showsVerticalScrollIndicator={false}
     >
-      <Pressable onPress={onBack}>
-        <Text style={styles.backHome}>
+      <Pressable onPress={onBack} style={styles.backButton}>
+        <Text style={styles.backButtonText}>
           ← Back to Dashboard
         </Text>
       </Pressable>
 
-      <Text style={styles.dashboardTitle}>
-        {editingHabit ? 'Edit Your Habit' : 'Create a New Habit'} 🌷
-      </Text>
+      <View style={styles.authCard}>
+        <Text style={styles.authLogo}>HabitBloom 🌷</Text>
 
-      <Text style={styles.dashboardSubtitle}>
-        Small steps create beautiful changes.
-      </Text>
+        <Text style={styles.authTitle}>
+          {editingHabit ? 'Edit Your Habit' : 'Plant a New Habit'}
+        </Text>
 
-      <View style={styles.dashboardCard}>
+        <Text style={styles.authSubtitle}>
+          Every beautiful routine begins with one small step.
+        </Text>
+
         <Text style={styles.inputLabel}>Habit Name</Text>
 
         <TextInput
-          style={styles.input}
-          placeholder="e.g. Morning Walk"
-          placeholderTextColor="#A49A91"
+          style={styles.authInput}
+          placeholder="e.g. Read for 20 minutes"
+          placeholderTextColor="#A49A93"
           value={habitName}
           onChangeText={setHabitName}
         />
 
-        <Text style={styles.inputLabel}>Category</Text>
+        <Text style={styles.inputLabel}>Choose a Category</Text>
 
-        <TextInput
-          style={styles.input}
-          placeholder="e.g. Fitness, Study, Wellness"
-          placeholderTextColor="#A49A91"
-          value={category}
-          onChangeText={setCategory}
-        />
+        <View style={styles.categoryContainer}>
+          {categories.map(item => (
+            <Pressable
+              key={item}
+              style={[
+                styles.categoryChip,
+                category === item && styles.selectedCategoryChip,
+              ]}
+              onPress={() => setCategory(item)}
+            >
+              <Text
+                style={[
+                  styles.categoryText,
+                  category === item && styles.selectedCategoryText,
+                ]}
+              >
+                {item}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
 
         <Pressable
-          style={styles.primaryLoginButton}
+          style={styles.authPrimaryButton}
           onPress={handleSave}
         >
-          <Text style={styles.primaryButtonText}>
+          <Text style={styles.authPrimaryButtonText}>
             {editingHabit ? 'Update Habit' : 'Save Habit'}
+          </Text>
+        </Pressable>
+
+        <Pressable
+          style={styles.secondaryButton}
+          onPress={onBack}
+        >
+          <Text style={styles.secondaryButtonText}>
+            Cancel
           </Text>
         </Pressable>
       </View>
     </ScrollView>
   );
 }
+// MY HABITS SCREEN
+function MyHabitsScreen({
+  habits,
+  onBack,
+  onAddHabit,
+  onEditHabit,
+  onDeleteHabit,
+  onToggleHabit,
+}) {
+  const completedCount = habits.filter(
+    habit => habit.completed
+  ).length;
 
+  const remainingCount = habits.length - completedCount;
 
-// STYLES
+  return (
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.dashboardPage}
+      showsVerticalScrollIndicator={false}
+    >
+      <Pressable onPress={onBack} style={styles.backButton}>
+        <Text style={styles.backButtonText}>
+          ← Back to Dashboard
+        </Text>
+      </Pressable>
+
+      <Text style={styles.dashboardEyebrow}>
+        YOUR DAILY ROUTINE
+      </Text>
+
+      <Text style={styles.dashboardTitle}>
+        My Habits 🌷
+      </Text>
+
+      <Text style={styles.dashboardSubtitle}>
+        Progress happens one little habit at a time.
+      </Text>
+
+      {/* Habit Summary */}
+      <View style={styles.statsRow}>
+        <View style={styles.smallStatCard}>
+          <Text style={styles.smallStatNumber}>
+            {habits.length}
+          </Text>
+          <Text style={styles.smallStatLabel}>
+            Total Habits
+          </Text>
+        </View>
+
+        <View style={styles.smallStatCard}>
+          <Text style={styles.smallStatNumber}>
+            {completedCount}
+          </Text>
+          <Text style={styles.smallStatLabel}>
+            Completed
+          </Text>
+        </View>
+
+        <View style={styles.smallStatCard}>
+          <Text style={styles.smallStatNumber}>
+            {remainingCount}
+          </Text>
+          <Text style={styles.smallStatLabel}>
+            Remaining
+          </Text>
+        </View>
+      </View>
+
+      {/* Habits List */}
+      <View style={styles.dashboardCard}>
+        <Text style={styles.dashboardCardTitle}>
+          Your Daily Goals
+        </Text>
+
+        <Text style={styles.dashboardCardSubtitle}>
+          Keep showing up for yourself.
+        </Text>
+
+        {habits.length === 0 ? (
+          <View style={styles.emptyHabits}>
+            <Text style={styles.emptyHabitIcon}>🌱</Text>
+
+            <Text style={styles.emptyHabitTitle}>
+              Your garden is waiting!
+            </Text>
+
+            <Text style={styles.dashboardCardSubtitle}>
+              You haven't added any habits yet.
+              Start with one small goal.
+            </Text>
+          </View>
+        ) : (
+          habits.map(habit => (
+            <View
+              key={habit.id}
+              style={[
+                styles.habitListItem,
+                habit.completed && styles.completedHabitItem,
+              ]}
+            >
+              <Pressable
+                style={styles.habitCheck}
+                onPress={() => onToggleHabit(habit.id)}
+              >
+                <Text style={styles.habitCheckText}>
+                  {habit.completed ? '✓' : '○'}
+                </Text>
+              </Pressable>
+
+              <View style={styles.habitListInfo}>
+                <Text
+                  style={[
+                    styles.habitListName,
+                    habit.completed && styles.completedHabitText,
+                  ]}
+                >
+                  {habit.name}
+                </Text>
+
+                <Text style={styles.habitListCategory}>
+                  {habit.category}
+                </Text>
+
+                <Text style={styles.habitStatus}>
+                  {habit.completed ? 'Completed ✨' : 'In progress'}
+                </Text>
+              </View>
+
+              <View style={styles.habitActions}>
+                <Pressable
+                  onPress={() => onEditHabit(habit)}
+                  style={styles.habitActionButton}
+                >
+                  <Text>✏️</Text>
+                </Pressable>
+
+                <Pressable
+                  onPress={() => onDeleteHabit(habit.id)}
+                  style={styles.habitActionButton}
+                >
+                  <Text>🗑️</Text>
+                </Pressable>
+              </View>
+            </View>
+          ))
+        )}
+
+        <Pressable
+          style={styles.authPrimaryButton}
+          onPress={onAddHabit}
+        >
+          <Text style={styles.authPrimaryButtonText}>
+            + Add New Habit
+          </Text>
+        </Pressable>
+      </View>
+
+      <View style={styles.dashboardQuote}>
+        <Text style={styles.dashboardQuoteText}>
+          "Don't forget to celebrate how far you've come." 🌸
+        </Text>
+      </View>
+    </ScrollView>
+  );
+}
+// PROGRESS SCREEN
+function ProgressScreen({ habits, onBack }) {
+  const totalHabits = habits.length;
+
+  const completedHabits = habits.filter(
+    habit => habit.completed
+  ).length;
+
+  const remainingHabits = totalHabits - completedHabits;
+
+  const progressPercentage = totalHabits > 0
+    ? Math.round((completedHabits / totalHabits) * 100)
+    : 0;
+
+  return (
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.dashboardPage}
+      showsVerticalScrollIndicator={false}
+    >
+      <Pressable onPress={onBack} style={styles.backButton}>
+        <Text style={styles.backButtonText}>
+          ← Back to Dashboard
+        </Text>
+      </Pressable>
+
+      <Text style={styles.dashboardEyebrow}>
+        EVERY STEP COUNTS
+      </Text>
+
+      <Text style={styles.dashboardTitle}>
+        Your Progress 🌷
+      </Text>
+
+      <Text style={styles.dashboardSubtitle}>
+        Look how far you've come. Keep growing!
+      </Text>
+
+      {/* Overall Progress */}
+      <View style={styles.progressMainCard}>
+        <Text style={styles.progressCardTitle}>
+          Overall Completion
+        </Text>
+
+        <Text style={styles.progressPercentage}>
+          {progressPercentage}%
+        </Text>
+
+        <View style={styles.progressBarBackground}>
+          <View
+            style={[
+              styles.progressBarFill,
+              { width: `${progressPercentage}%` },
+            ]}
+          />
+        </View>
+
+        <Text style={styles.progressDescription}>
+          {completedHabits} out of {totalHabits} habits completed
+        </Text>
+      </View>
+
+      {/* Progress Statistics */}
+      <View style={styles.statsRow}>
+        <View style={styles.smallStatCard}>
+          <Text style={styles.smallStatNumber}>
+            {totalHabits}
+          </Text>
+
+          <Text style={styles.smallStatLabel}>
+            Total Habits
+          </Text>
+        </View>
+
+        <View style={styles.smallStatCard}>
+          <Text style={styles.smallStatNumber}>
+            {completedHabits}
+          </Text>
+
+          <Text style={styles.smallStatLabel}>
+            Completed
+          </Text>
+        </View>
+
+        <View style={styles.smallStatCard}>
+          <Text style={styles.smallStatNumber}>
+            {remainingHabits}
+          </Text>
+
+          <Text style={styles.smallStatLabel}>
+            Remaining
+          </Text>
+        </View>
+      </View>
+
+      {/* Individual Habit Progress */}
+      <View style={styles.dashboardCard}>
+        <Text style={styles.dashboardCardTitle}>
+          Habit Breakdown
+        </Text>
+
+        <Text style={styles.dashboardCardSubtitle}>
+          Your current habit completion status.
+        </Text>
+
+        {habits.length === 0 ? (
+          <View style={styles.emptyHabits}>
+            <Text style={styles.emptyHabitIcon}>🌱</Text>
+
+            <Text style={styles.emptyHabitTitle}>
+              Your growth journey starts here!
+            </Text>
+
+            <Text style={styles.dashboardCardSubtitle}>
+              Add some habits to see your progress.
+            </Text>
+          </View>
+        ) : (
+          habits.map(habit => (
+            <View
+              key={habit.id}
+              style={styles.progressHabitRow}
+            >
+              <View style={styles.progressHabitInfo}>
+                <Text style={styles.progressHabitName}>
+                  {habit.name}
+                </Text>
+
+                <Text style={styles.habitListCategory}>
+                  {habit.category}
+                </Text>
+              </View>
+
+              <Text style={styles.progressHabitStatus}>
+                {habit.completed ? '✓ Done' : 'Pending'}
+              </Text>
+            </View>
+          ))
+        )}
+      </View>
+
+      {/* Motivation */}
+      <View style={styles.dashboardQuote}>
+        <Text style={styles.dashboardQuoteText}>
+          {progressPercentage === 100 && totalHabits > 0
+            ? 'Amazing! You completed all your habits. Keep blooming! 🌸'
+            : 'Growth is not always visible, but every small effort matters. 🌿'}
+        </Text>
+      </View>
+    </ScrollView>
+  );
+}
+// CALENDAR SCREEN
+function CalendarScreen({ habits, onBack }) {
+  const [currentDate, setCurrentDate] = useState(new Date());
+
+  const year = currentDate.getFullYear();
+  const month = currentDate.getMonth();
+
+  const today = new Date();
+
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+  const monthName = currentDate.toLocaleString('default', {
+    month: 'long',
+  });
+
+  const completedHabits = habits.filter(
+    habit => habit.completed
+  ).length;
+
+  const changeMonth = (direction) => {
+    setCurrentDate(
+      new Date(year, month + direction, 1)
+    );
+  };
+
+  const isToday = (day) => {
+    return (
+      year === today.getFullYear() &&
+      month === today.getMonth() &&
+      day === today.getDate()
+    );
+  };
+
+  const calendarDays = [];
+
+  for (let i = 0; i < firstDay; i++) {
+    calendarDays.push(null);
+  }
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    calendarDays.push(day);
+  }
+
+  return (
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.dashboardPage}
+      showsVerticalScrollIndicator={false}
+    >
+      <Pressable onPress={onBack} style={styles.backButton}>
+        <Text style={styles.backButtonText}>
+          ← Back to Dashboard
+        </Text>
+      </Pressable>
+
+      <Text style={styles.dashboardEyebrow}>
+        YOUR MONTHLY OVERVIEW
+      </Text>
+
+      <Text style={styles.dashboardTitle}>
+        Habit Calendar 🌷
+      </Text>
+
+      <Text style={styles.dashboardSubtitle}>
+        Every day is another opportunity to grow.
+      </Text>
+
+      {/* Calendar Card */}
+      <View style={styles.calendarCard}>
+        <View style={styles.calendarHeader}>
+          <Pressable
+            onPress={() => changeMonth(-1)}
+            style={styles.calendarArrow}
+          >
+            <Text style={styles.calendarArrowText}>‹</Text>
+          </Pressable>
+
+          <Text style={styles.calendarMonth}>
+            {monthName} {year}
+          </Text>
+
+          <Pressable
+            onPress={() => changeMonth(1)}
+            style={styles.calendarArrow}
+          >
+            <Text style={styles.calendarArrowText}>›</Text>
+          </Pressable>
+        </View>
+
+        {/* Weekday Names */}
+        <View style={styles.calendarGrid}>
+          {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(
+            day => (
+              <View
+                key={day}
+                style={styles.calendarDayCell}
+              >
+                <Text style={styles.calendarWeekday}>
+                  {day}
+                </Text>
+              </View>
+            )
+          )}
+        </View>
+
+        {/* Calendar Dates */}
+        <View style={styles.calendarGrid}>
+          {calendarDays.map((day, index) => (
+            <View
+              key={index}
+              style={styles.calendarDayCell}
+            >
+              {day !== null && (
+                <View
+                  style={[
+                    styles.calendarDate,
+                    isToday(day) && styles.calendarToday,
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.calendarDateText,
+                      isToday(day) && styles.calendarTodayText,
+                    ]}
+                  >
+                    {day}
+                  </Text>
+
+                  {isToday(day) && (
+                    <View style={styles.calendarTodayDot} />
+                  )}
+                </View>
+              )}
+            </View>
+          ))}
+        </View>
+
+        <View style={styles.calendarLegend}>
+          <View style={styles.calendarLegendItem}>
+            <View style={styles.calendarLegendDot} />
+            <Text style={styles.calendarLegendText}>
+              Today
+            </Text>
+          </View>
+        </View>
+      </View>
+
+      {/* Today's Summary */}
+      <View style={styles.dashboardCard}>
+        <Text style={styles.dashboardCardTitle}>
+          Today's Snapshot ✨
+        </Text>
+
+        <Text style={styles.dashboardCardSubtitle}>
+          Your current habit completion
+        </Text>
+
+        <Text style={styles.calendarSummaryNumber}>
+          {completedHabits} / {habits.length}
+        </Text>
+
+        <Text style={styles.dashboardCardSubtitle}>
+          Habits completed
+        </Text>
+
+        <View style={styles.progressBarBackground}>
+          <View
+            style={[
+              styles.progressBarFill,
+              {
+                width: `${
+                  habits.length > 0
+                    ? (completedHabits / habits.length) * 100
+                    : 0
+                }%`,
+              },
+            ]}
+          />
+        </View>
+      </View>
+
+      <View style={styles.dashboardQuote}>
+        <Text style={styles.dashboardQuoteText}>
+          "A new month, a new beginning, and endless chances to bloom." 🌸
+        </Text>
+      </View>
+    </ScrollView>
+  );
+}
+// WELLNESS SCREEN
+function WellnessScreen({ onBack }) {
+  const [waterGlasses, setWaterGlasses] = useState(0);
+
+  const [wellnessTasks, setWellnessTasks] = useState({
+    activity: false,
+    mindfulness: false,
+    sleep: false,
+  });
+
+  const toggleTask = (task) => {
+    setWellnessTasks(previous => ({
+      ...previous,
+      [task]: !previous[task],
+    }));
+  };
+
+  const completedTasks = Object.values(wellnessTasks).filter(
+    Boolean
+  ).length;
+
+  return (
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.dashboardPage}
+      showsVerticalScrollIndicator={false}
+    >
+      <Pressable onPress={onBack} style={styles.backButton}>
+        <Text style={styles.backButtonText}>
+          ← Back to Dashboard
+        </Text>
+      </Pressable>
+
+      <Text style={styles.dashboardEyebrow}>
+        TAKE CARE OF YOURSELF
+      </Text>
+
+      <Text style={styles.dashboardTitle}>
+        Wellness Corner 🌿
+      </Text>
+
+      <Text style={styles.dashboardSubtitle}>
+        Your wellbeing matters just as much as your productivity.
+      </Text>
+
+      {/* Hydration */}
+      <View style={styles.wellnessCard}>
+        <Text style={styles.wellnessIcon}>💧</Text>
+
+        <Text style={styles.dashboardCardTitle}>
+          Daily Hydration
+        </Text>
+
+        <Text style={styles.dashboardCardSubtitle}>
+          Keep yourself refreshed throughout the day.
+        </Text>
+
+        <Text style={styles.waterCount}>
+          {waterGlasses} / 8
+        </Text>
+
+        <Text style={styles.dashboardCardSubtitle}>
+          Glasses of water
+        </Text>
+
+        <View style={styles.waterProgressBackground}>
+          <View
+            style={[
+              styles.waterProgressFill,
+              {
+                width: `${Math.min(waterGlasses / 8, 1) * 100}%`,
+              },
+            ]}
+          />
+        </View>
+
+        <View style={styles.waterButtons}>
+          <Pressable
+            style={styles.waterButton}
+            onPress={() =>
+              setWaterGlasses(value => Math.max(0, value - 1))
+            }
+          >
+            <Text style={styles.waterButtonText}>−</Text>
+          </Pressable>
+
+          <Pressable
+            style={styles.waterButton}
+            onPress={() =>
+              setWaterGlasses(value => Math.min(8, value + 1))
+            }
+          >
+            <Text style={styles.waterButtonText}>+</Text>
+          </Pressable>
+        </View>
+      </View>
+
+      {/* Daily Self-Care */}
+      <View style={styles.dashboardCard}>
+        <Text style={styles.dashboardCardTitle}>
+          Daily Self-Care ✨
+        </Text>
+
+        <Text style={styles.dashboardCardSubtitle}>
+          Little moments that make a big difference.
+        </Text>
+
+        <Pressable
+          style={styles.wellnessTask}
+          onPress={() => toggleTask('activity')}
+        >
+          <Text style={styles.wellnessTaskIcon}>👟</Text>
+
+          <View style={{ flex: 1 }}>
+            <Text style={styles.wellnessTaskTitle}>
+              Daily Activity
+            </Text>
+
+            <Text style={styles.dashboardCardSubtitle}>
+              Move your body and stay active.
+            </Text>
+          </View>
+
+          <Text style={styles.wellnessCheck}>
+            {wellnessTasks.activity ? '✓' : '○'}
+          </Text>
+        </Pressable>
+
+        <Pressable
+          style={styles.wellnessTask}
+          onPress={() => toggleTask('mindfulness')}
+        >
+          <Text style={styles.wellnessTaskIcon}>🧘</Text>
+
+          <View style={{ flex: 1 }}>
+            <Text style={styles.wellnessTaskTitle}>
+              Mindful Moment
+            </Text>
+
+            <Text style={styles.dashboardCardSubtitle}>
+              Take a breath and enjoy the present.
+            </Text>
+          </View>
+
+          <Text style={styles.wellnessCheck}>
+            {wellnessTasks.mindfulness ? '✓' : '○'}
+          </Text>
+        </Pressable>
+
+        <Pressable
+          style={styles.wellnessTask}
+          onPress={() => toggleTask('sleep')}
+        >
+          <Text style={styles.wellnessTaskIcon}>🌙</Text>
+
+          <View style={{ flex: 1 }}>
+            <Text style={styles.wellnessTaskTitle}>
+              Rest & Sleep
+            </Text>
+
+            <Text style={styles.dashboardCardSubtitle}>
+              Give your body the rest it deserves.
+            </Text>
+          </View>
+
+          <Text style={styles.wellnessCheck}>
+            {wellnessTasks.sleep ? '✓' : '○'}
+          </Text>
+        </Pressable>
+
+        <View style={styles.wellnessSummary}>
+          <Text style={styles.wellnessSummaryText}>
+            {completedTasks} of 3 self-care activities completed
+          </Text>
+        </View>
+      </View>
+
+      {/* Daily Reminder */}
+      <View style={styles.dashboardQuote}>
+        <Text style={styles.dashboardQuoteText}>
+          "You cannot pour from an empty cup. Take care of yourself first." 🌸
+        </Text>
+      </View>
+    </ScrollView>
+  );
+}
+// HABITBLOOM STYLES
 const styles = StyleSheet.create({
+
   safeArea: {
     flex: 1,
     backgroundColor: COLORS.cream,
@@ -974,21 +1559,32 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.cream,
   },
 
+  dashboardPage: {
+    padding: 20,
+    paddingBottom: 45,
+  },
+
+  authContainer: {
+    flexGrow: 1,
+    padding: 22,
+    paddingBottom: 45,
+    justifyContent: 'center',
+  },
+
+  // HOME NAVIGATION
   navbar: {
-    paddingHorizontal: 20,
-    paddingVertical: 17,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F0E7DE',
+    paddingVertical: 20,
+    paddingHorizontal: 18,
     flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'space-between',
+    alignItems: 'center',
+    flexWrap: 'wrap',
   },
 
   logo: {
-    fontSize: 22,
-    color: '#272421',
-    fontWeight: '600',
-    fontFamily: 'serif',
+    fontSize: 23,
+    fontWeight: 'bold',
+    color: COLORS.maroon,
   },
 
   navLinks: {
@@ -998,32 +1594,36 @@ const styles = StyleSheet.create({
   },
 
   navText: {
+    color: COLORS.green,
     fontSize: 12,
-    color: '#302D2A',
+    fontWeight: '600',
   },
 
+  // HOME HERO
   heroSection: {
-    paddingTop: 48,
+    paddingHorizontal: 20,
+    paddingTop: 25,
+    paddingBottom: 20,
   },
 
   heroContent: {
-    paddingHorizontal: 25,
-  },
-
-  eyebrow: {
-    fontSize: 11,
-    letterSpacing: 2,
-    color: COLORS.green,
-    fontWeight: 'bold',
     marginBottom: 25,
   },
 
+  eyebrow: {
+    color: COLORS.maroon,
+    fontSize: 11,
+    letterSpacing: 2,
+    fontWeight: '700',
+    marginBottom: 15,
+  },
+
   heroTitle: {
-    fontSize: 43,
-    lineHeight: 49,
     color: COLORS.green,
-    fontFamily: 'serif',
+    fontSize: 39,
+    lineHeight: 48,
     fontWeight: 'bold',
+    marginBottom: 18,
   },
 
   italicTitle: {
@@ -1032,818 +1632,821 @@ const styles = StyleSheet.create({
   },
 
   heroDescription: {
-    fontSize: 14,
+    color: COLORS.text,
+    fontSize: 15,
     lineHeight: 25,
-    color: '#69615C',
-    marginTop: 20,
+    marginBottom: 22,
   },
 
   heroButtons: {
     flexDirection: 'row',
-    alignItems: 'center',
+    flexWrap: 'wrap',
     gap: 12,
-    marginTop: 23,
-    marginBottom: 30,
-  },
-
-  primaryButton: {
-    backgroundColor: COLORS.maroon,
-    paddingHorizontal: 21,
-    paddingVertical: 14,
-    borderRadius: 30,
-  },
-
-  primaryButtonText: {
-    color: COLORS.white,
-    fontSize: 14,
-    fontWeight: '600',
-  },
-
-  secondaryButton: {
-    borderWidth: 1,
-    borderColor: '#8FA18B',
-    paddingHorizontal: 25,
-    paddingVertical: 13,
-    borderRadius: 30,
-  },
-
-  secondaryButtonText: {
-    color: COLORS.green,
-    fontSize: 14,
   },
 
   heroImage: {
     width: '100%',
-    height: 235,
-    borderTopLeftRadius: 115,
-    borderBottomLeftRadius: 115,
+    height: 240,
+    borderRadius: 22,
   },
 
+  // BUTTONS
+  primaryButton: {
+    backgroundColor: COLORS.maroon,
+    paddingVertical: 14,
+    paddingHorizontal: 22,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  primaryButtonText: {
+    color: COLORS.white,
+    fontWeight: '700',
+    fontSize: 14,
+  },
+
+  secondaryButton: {
+    backgroundColor: COLORS.sage,
+    paddingVertical: 13,
+    paddingHorizontal: 18,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 12,
+  },
+
+  secondaryButtonText: {
+    color: COLORS.green,
+    fontWeight: '700',
+    fontSize: 13,
+  },
+
+  primaryLoginButton: {
+    backgroundColor: COLORS.green,
+    padding: 15,
+    borderRadius: 12,
+    alignItems: 'center',
+    marginTop: 20,
+  },
+
+  // HOME QUOTE AND FEATURES
   quoteSection: {
-    paddingHorizontal: 20,
-    paddingTop: 35,
-  },
-
-  smallQuote: {
-    fontSize: 11,
-    color: COLORS.maroon,
-    fontFamily: 'serif',
-    fontStyle: 'italic',
-    marginBottom: 20,
-  },
-
-  quoteBox: {
+    margin: 20,
+    padding: 24,
     backgroundColor: COLORS.pink,
-    borderRadius: 14,
-    paddingHorizontal: 15,
-    paddingVertical: 24,
+    borderRadius: 18,
     alignItems: 'center',
   },
 
   quoteText: {
-    fontSize: 14,
-    fontFamily: 'serif',
-    fontStyle: 'italic',
     color: COLORS.maroon,
+    fontSize: 18,
+    fontStyle: 'italic',
     textAlign: 'center',
-    lineHeight: 24,
+    lineHeight: 27,
+  },
+
+  quoteAuthor: {
+    color: COLORS.text,
+    marginTop: 12,
+    fontSize: 12,
   },
 
   featuresSection: {
-    paddingHorizontal: 20,
-    paddingTop: 38,
-    paddingBottom: 20,
-    alignItems: 'center',
+    padding: 20,
   },
 
-  featureEyebrow: {
-    fontSize: 9,
-    letterSpacing: 2,
+  sectionTitle: {
+    fontSize: 25,
     color: COLORS.green,
     fontWeight: 'bold',
-  },
-
-  featuresHeading: {
-    fontSize: 28,
-    color: COLORS.green,
-    fontFamily: 'serif',
-    fontWeight: 'bold',
-    marginTop: 10,
-  },
-
-  maroonText: {
-    color: COLORS.maroon,
-  },
-
-  featuresSubtitle: {
-    fontSize: 12,
-    color: '#756C65',
+    marginBottom: 18,
     textAlign: 'center',
-    marginTop: 7,
-    marginBottom: 22,
-  },
-
-  featureCards: {
-    width: '100%',
-    gap: 12,
   },
 
   featureCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 17,
-    borderRadius: 13,
-    minHeight: 105,
-    overflow: 'hidden',
-  },
-
-  sageCard: {
-    backgroundColor: '#E8ECDF',
-  },
-
-  pinkCard: {
-    backgroundColor: '#F4E2E0',
-  },
-
-  lavenderCard: {
-    backgroundColor: '#F0EAF2',
-  },
-
-  featureIcon: {
-    width: 38,
-    height: 38,
-    borderRadius: 25,
-    backgroundColor: '#FFFFFFB5',
-    textAlign: 'center',
-    textAlignVertical: 'center',
-    overflow: 'hidden',
-    fontSize: 19,
-    color: COLORS.green,
-    marginRight: 12,
-  },
-
-  featureContent: {
-    flex: 1,
-  },
-
-  featureTitle: {
-    fontSize: 15,
-    color: COLORS.green,
-    fontFamily: 'serif',
-    fontWeight: 'bold',
-    marginBottom: 6,
-  },
-
-  featureDescription: {
-    fontSize: 11,
-    color: '#706A64',
-    lineHeight: 17,
-  },
-
-  decorativeFlower: {
-    fontSize: 24,
-    color: '#C9C5B4',
-    marginLeft: 5,
-  },
-
-  footer: {
-    alignItems: 'center',
-    paddingVertical: 28,
-    borderTopWidth: 1,
-    borderTopColor: '#EFE5DC',
-  },
-
-  footerLogo: {
-    fontSize: 21,
-    color: COLORS.green,
-    fontFamily: 'serif',
-    fontWeight: 'bold',
-  },
-
-  footerText: {
-    color: COLORS.maroon,
-    fontSize: 12,
-    marginTop: 8,
-  },
-  
-
-// Login styles
-loginPage: {
-    flexGrow: 1,
-    paddingHorizontal: 25,
-    paddingTop: 35,
-    paddingBottom: 35,
-    justifyContent: 'center',
-  },
-
-  loginFlower: {
-    fontSize: 65,
-    textAlign: 'center',
-    marginTop: 35,
-  },
-
-  loginHeading: {
-    fontSize: 36,
-    fontFamily: 'serif',
-    fontWeight: 'bold',
-    color: COLORS.green,
-    textAlign: 'center',
-    marginTop: 15,
-  },
-
-  loginSubtitle: {
-    fontSize: 14,
-    color: COLORS.text,
-    textAlign: 'center',
-    marginTop: 10,
-    marginBottom: 30,
-  },
-
-  loginCard: {
     backgroundColor: COLORS.white,
+    borderRadius: 18,
     padding: 22,
-    borderRadius: 20,
+    marginBottom: 15,
+    alignItems: 'center',
     elevation: 2,
   },
 
-  inputLabel: {
+  featureIcon: {
+    fontSize: 35,
+    marginBottom: 12,
+  },
+
+  featureTitle: {
+    fontSize: 19,
+    fontWeight: 'bold',
+    color: COLORS.maroon,
+    marginBottom: 8,
+  },
+
+  featureDescription: {
+    fontSize: 13,
+    lineHeight: 21,
+    color: COLORS.text,
+    textAlign: 'center',
+  },
+
+  // LOGIN AND REGISTER
+  backButton: {
+    marginBottom: 22,
+    paddingVertical: 8,
+  },
+
+  backButtonText: {
     color: COLORS.green,
     fontSize: 14,
     fontWeight: '600',
-    marginBottom: 9,
-    marginTop: 16,
   },
 
-  input: {
+  authCard: {
+    backgroundColor: COLORS.white,
+    borderRadius: 22,
+    padding: 23,
+    elevation: 3,
+  },
+
+  authLogo: {
+    color: COLORS.maroon,
+    fontSize: 21,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    marginBottom: 20,
+  },
+
+  authTitle: {
+    color: COLORS.green,
+    fontSize: 27,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    marginBottom: 8,
+  },
+
+  authSubtitle: {
+    color: COLORS.text,
+    textAlign: 'center',
+    lineHeight: 22,
+    fontSize: 13,
+    marginBottom: 25,
+  },
+
+  inputLabel: {
+    color: COLORS.text,
+    fontSize: 13,
+    fontWeight: '700',
+    marginBottom: 8,
+    marginTop: 12,
+  },
+
+  authInput: {
     borderWidth: 1,
-    borderColor: '#E8DED3',
-    borderRadius: 10,
+    borderColor: '#E6D9D3',
+    borderRadius: 11,
     padding: 14,
     fontSize: 14,
     color: COLORS.text,
     backgroundColor: COLORS.cream,
   },
 
-  forgotButton: {
-    alignSelf: 'flex-end',
-    marginTop: 15,
-  },
-
-  forgotText: {
-    color: COLORS.maroon,
-    fontSize: 12,
-  },
-
-  primaryLoginButton: {
+  authPrimaryButton: {
     backgroundColor: COLORS.maroon,
     padding: 16,
-    borderRadius: 30,
+    borderRadius: 12,
     alignItems: 'center',
     marginTop: 25,
-  },
-
-  loginQuote: {
-    color: COLORS.maroon,
-    fontFamily: 'serif',
-    fontStyle: 'italic',
-    textAlign: 'center',
-    marginTop: 28,
-    fontSize: 15,
-  },
-
-  backHome: {
-    textAlign: 'center',
-    color: COLORS.green,
-    marginTop: 25,
-    fontSize: 14,
-  },
- // REGISTER SCREEN STYLES
-  registerPage: {
-    paddingHorizontal: 22,
-    paddingTop: 12,
-    paddingBottom: 30,
-  },
-
-  registerTopBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 14,
-  },
-
-  registerBackButton: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: '#F0E8DE',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  registerBackText: {
-    color: COLORS.maroon,
-    fontSize: 30,
-    lineHeight: 32,
-    marginTop: -4,
-  },
-
-  registerLogo: {
-    color: '#272421',
-    fontSize: 21,
-    fontFamily: 'serif',
-    fontWeight: '600',
-  },
-
-  registerTopSpacer: {
-    width: 38,
-  },
-
-  registerHero: {
-    backgroundColor: '#E9ECDF',
-    borderRadius: 24,
-    padding: 20,
-    minHeight: 205,
-    overflow: 'hidden',
-    marginBottom: 18,
-  },
-
-  registerDecorTop: {
-    position: 'absolute',
-    right: 15,
-    top: 2,
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-
-  registerDecorLeaf: {
-    fontSize: 58,
-    color: '#A7B49B',
-    transform: [{ rotate: '-28deg' }],
-  },
-
-  registerDecorFlower: {
-    fontSize: 35,
-    color: '#C77F91',
-    marginTop: 24,
-    marginLeft: -12,
-  },
-
-  registerHeroText: {
-    width: '78%',
-    zIndex: 1,
-  },
-
-  registerEyebrow: {
-    color: COLORS.maroon,
-    fontSize: 9,
-    letterSpacing: 1.5,
-    fontWeight: '700',
     marginBottom: 10,
   },
 
-  registerHeading: {
-    color: COLORS.green,
-    fontFamily: 'serif',
-    fontWeight: 'bold',
-    fontSize: 31,
-    lineHeight: 36,
-  },
-
-  registerHeadingAccent: {
-    color: COLORS.maroon,
-    fontStyle: 'italic',
-  },
-
-  registerSubtitle: {
-    color: '#69615C',
-    fontSize: 11,
-    lineHeight: 17,
-    marginTop: 9,
-    maxWidth: 235,
-  },
-
-  registerBotanical: {
-    position: 'absolute',
-    right: 16,
-    bottom: 12,
-    alignItems: 'center',
-  },
-
-  registerBotanicalCircle: {
-    width: 66,
-    height: 66,
-    borderRadius: 33,
-    backgroundColor: '#F8E8E6',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: '#FFFFFF',
-  },
-
-  registerBotanicalEmoji: {
-    fontSize: 37,
-  },
-
-  registerBotanicalCaption: {
-    color: COLORS.green,
-    fontSize: 6,
-    letterSpacing: 0.7,
-    marginTop: 5,
-    fontWeight: '700',
-  },
-
-  registerCard: {
-    backgroundColor: COLORS.white,
-    borderRadius: 22,
-    padding: 19,
-    elevation: 3,
-    shadowColor: '#6B5148',
-    shadowOpacity: 0.09,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 5 },
-  },
-
-  registerCardHeadingRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-
-  registerCardTitle: {
-    color: COLORS.green,
-    fontFamily: 'serif',
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
-
-  registerCardSubtitle: {
-    color: '#8A8179',
-    fontSize: 10,
-    marginTop: 4,
-  },
-
-  registerStepBadge: {
-    backgroundColor: '#F7E8E7',
-    borderRadius: 12,
-    width: 48,
-    height: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  registerStepNumber: {
-    color: COLORS.maroon,
-    fontFamily: 'serif',
-    fontWeight: 'bold',
-    fontSize: 17,
-  },
-
-  registerStepLabel: {
-    color: COLORS.maroon,
-    fontSize: 6,
-    letterSpacing: 1,
-    fontWeight: '700',
-  },
-
-  registerInputLabel: {
-    color: COLORS.green,
-    fontSize: 9,
-    letterSpacing: 1,
-    fontWeight: '700',
-    marginTop: 15,
-    marginBottom: 7,
-  },
-
-  registerInputWrap: {
-    minHeight: 48,
-    borderWidth: 1,
-    borderColor: '#E8DED3',
-    borderRadius: 12,
-    backgroundColor: COLORS.cream,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 12,
-  },
-
-  registerInputIcon: {
-    color: '#A17A7D',
-    fontSize: 17,
-    width: 25,
-  },
-
-  registerInput: {
-    flex: 1,
-    paddingVertical: 12,
-    color: COLORS.text,
-    fontSize: 12,
-  },
-
-  registerShowText: {
-    color: COLORS.maroon,
-    fontSize: 9,
-    fontWeight: '700',
-    letterSpacing: 0.5,
-    paddingLeft: 6,
-  },
-
-  passwordStrengthHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginTop: 9,
-    marginBottom: 6,
-  },
-
-  passwordStrengthTitle: {
-    color: '#827970',
-    fontSize: 9,
-  },
-
-  passwordStrengthValue: {
-    fontSize: 9,
-    fontWeight: '700',
-  },
-
-  passwordStrengthTrack: {
-    flexDirection: 'row',
-    gap: 5,
-  },
-
-  passwordStrengthSegment: {
-    flex: 1,
-    height: 4,
-    borderRadius: 4,
-  },
-
-  passwordHint: {
-    color: '#9A9188',
-    fontSize: 8,
-    marginTop: 6,
-  },
-
-  registerCreateButton: {
-    backgroundColor: COLORS.maroon,
-    paddingVertical: 15,
-    borderRadius: 30,
-    alignItems: 'center',
-    marginTop: 22,
-    elevation: 2,
-  },
-
-  registerCreateButtonText: {
+  authPrimaryButtonText: {
     color: COLORS.white,
-    fontSize: 13,
-    fontWeight: '700',
-  },
-
-  registerDividerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 19,
-    marginBottom: 13,
-  },
-
-  registerDivider: {
-    flex: 1,
-    height: 1,
-    backgroundColor: '#EEE6DE',
-  },
-
-  registerOrText: {
-    color: '#9B9188',
-    fontSize: 8,
-    letterSpacing: 1.2,
-    marginHorizontal: 10,
-    fontWeight: '700',
-  },
-
-  googleButton: {
-    borderWidth: 1,
-    borderColor: '#E8DED3',
-    borderRadius: 30,
-    minHeight: 45,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
-  },
-
-  googleG: {
-    color: '#4285F4',
-    fontSize: 17,
+    fontSize: 15,
     fontWeight: 'bold',
-    marginRight: 10,
   },
 
-  googleButtonText: {
-    color: COLORS.text,
-    fontSize: 11,
-    fontWeight: '600',
-  },
-
-  registerTerms: {
-    color: '#9A9188',
-    fontSize: 8,
+  authFooter: {
+    color: COLORS.green,
+    fontSize: 12,
     textAlign: 'center',
-    lineHeight: 14,
-    marginTop: 13,
-  },
-
-  registerTermsAccent: {
-    color: COLORS.maroon,
-    fontWeight: '700',
-  },
-
-  registerLoginRow: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
     marginTop: 20,
-  },
-
-  registerLoginText: {
-    color: COLORS.text,
-    fontSize: 11,
-  },
-
-  registerLoginLink: {
-    color: COLORS.maroon,
-    fontSize: 11,
-    fontWeight: '700',
-  },
-
-  registerQuote: {
-    color: COLORS.maroon,
-    fontFamily: 'serif',
     fontStyle: 'italic',
-    textAlign: 'center',
-    marginTop: 20,
-    fontSize: 13,
   },
 
-  dashboardPage: {
-    padding: 20,
-    paddingBottom: 40,
+  authSwitchText: {
+    color: COLORS.maroon,
+    textAlign: 'center',
+    fontWeight: '600',
+    marginTop: 15,
   },
+
+  // DASHBOARD
   dashboardHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 25,
   },
+
   dashboardLogo: {
-    fontSize: 23,
-    color: COLORS.green,
-    fontFamily: 'serif',
+    fontSize: 22,
     fontWeight: 'bold',
+    color: COLORS.maroon,
   },
+
   dashboardProfile: {
-    fontSize: 30,
+    fontSize: 28,
     backgroundColor: COLORS.pink,
     borderRadius: 30,
     padding: 8,
   },
+
   dashboardEyebrow: {
     color: COLORS.maroon,
-    fontSize: 10,
+    fontSize: 11,
+    fontWeight: '700',
     letterSpacing: 2,
-    fontWeight: 'bold',
-    marginBottom: 8,
+    marginBottom: 10,
   },
+
   dashboardTitle: {
-    fontSize: 34,
+    fontSize: 30,
+    fontWeight: 'bold',
     color: COLORS.green,
-    fontFamily: 'serif',
-    marginBottom: 22,
+    marginBottom: 10,
   },
+
   dashboardWelcome: {
     backgroundColor: COLORS.sage,
-    padding: 20,
-    borderRadius: 18,
-    marginBottom: 18,
+    padding: 22,
+    borderRadius: 20,
+    marginTop: 18,
+    marginBottom: 16,
   },
+
   dashboardGreeting: {
-    fontSize: 27,
-    color: COLORS.green,
-    fontFamily: 'serif',
+    fontSize: 25,
     fontWeight: 'bold',
-    marginVertical: 8,
+    color: COLORS.maroon,
+    marginBottom: 10,
   },
+
   dashboardSubtitle: {
     color: COLORS.text,
     fontSize: 13,
+    lineHeight: 21,
+    marginBottom: 12,
   },
+
   dashboardEmail: {
-    color: COLORS.maroon,
-    fontSize: 11,
-    marginTop: 10,
+    color: COLORS.green,
+    fontSize: 12,
   },
+
   dashboardQuote: {
-    backgroundColor: COLORS.maroon,
-    padding: 22,
+    backgroundColor: COLORS.pink,
+    padding: 20,
     borderRadius: 16,
-    marginBottom: 20,
+    marginVertical: 15,
   },
+
   dashboardQuoteText: {
-    color: COLORS.white,
-    fontSize: 15,
-    fontFamily: 'serif',
+    color: COLORS.maroon,
+    fontSize: 14,
+    lineHeight: 23,
     fontStyle: 'italic',
     textAlign: 'center',
-    lineHeight: 24,
   },
-  dashboardStats: {
-    gap: 12,
-    marginBottom: 25,
-  },
-  dashboardStatCard: {
-    backgroundColor: COLORS.white,
-    padding: 17,
-    borderRadius: 17,
-    elevation: 2,
-  },
-  dashboardStatIcon: {
-    fontSize: 25,
-    marginBottom: 8,
-  },
-  dashboardStatLabel: {
-    color: COLORS.text,
-    fontSize: 10,
-    letterSpacing: 1,
-  },
-  dashboardStatNumber: {
-    color: COLORS.green,
-    fontFamily: 'serif',
-    fontSize: 27,
-    fontWeight: 'bold',
-    marginTop: 5,
-  },
-  dashboardStatHint: {
-    color: COLORS.text,
-    fontSize: 11,
-    marginTop: 3,
-  },
+
   dashboardSectionTitle: {
     color: COLORS.green,
-    fontFamily: 'serif',
-    fontSize: 25,
+    fontSize: 22,
     fontWeight: 'bold',
-    marginBottom: 14,
-    marginTop: 8,
+    marginTop: 24,
+    marginBottom: 12,
   },
+
   dashboardCard: {
     backgroundColor: COLORS.white,
-    padding: 20,
     borderRadius: 18,
-    marginBottom: 15,
+    padding: 19,
+    marginVertical: 10,
     elevation: 2,
   },
+
   dashboardCardTitle: {
-    color: COLORS.green,
-    fontFamily: 'serif',
-    fontSize: 21,
+    color: COLORS.maroon,
+    fontSize: 17,
     fontWeight: 'bold',
+    marginBottom: 7,
   },
+
   dashboardCardSubtitle: {
     color: COLORS.text,
     fontSize: 12,
-    marginTop: 6,
+    lineHeight: 19,
+    marginBottom: 12,
   },
-  dashboardProgress: {
-    color: COLORS.maroon,
-    fontSize: 38,
-    fontFamily: 'serif',
-    textAlign: 'center',
-    marginTop: 18,
-  },
+
   dashboardGoal: {
     color: COLORS.text,
     fontSize: 14,
-    marginTop: 17,
+    fontWeight: '600',
+    marginVertical: 5,
   },
+
+  dashboardProgress: {
+    fontSize: 40,
+    color: COLORS.green,
+    fontWeight: 'bold',
+    marginTop: 15,
+  },
+
+  dashboardStatHint: {
+    fontSize: 10,
+    color: COLORS.text,
+    letterSpacing: 2,
+  },
+
   dashboardWellnessCard: {
-    backgroundColor: COLORS.white,
-    padding: 17,
-    borderRadius: 16,
-    marginBottom: 12,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 13,
+    backgroundColor: COLORS.white,
+    borderRadius: 15,
+    padding: 17,
+    marginBottom: 12,
+    elevation: 1,
   },
+
+  dashboardStatIcon: {
+    fontSize: 28,
+    marginRight: 15,
+  },
+
   dashboardLogout: {
     backgroundColor: COLORS.pink,
-    padding: 16,
-    borderRadius: 15,
+    borderRadius: 12,
+    padding: 15,
     alignItems: 'center',
-    marginTop: 20,
+    marginTop: 30,
   },
+
   dashboardLogoutText: {
     color: COLORS.maroon,
-    fontSize: 15,
     fontWeight: 'bold',
   },
-  
 
-  
+  // DASHBOARD NAVIGATION
+  featureNavButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.sage,
+    padding: 15,
+    borderRadius: 12,
+    marginTop: 12,
+  },
+
+  featureNavIcon: {
+    fontSize: 22,
+    marginRight: 13,
+  },
+
+  featureNavText: {
+    flex: 1,
+    color: COLORS.green,
+    fontSize: 14,
+    fontWeight: '700',
+  },
+
+  featureNavArrow: {
+    color: COLORS.maroon,
+    fontSize: 20,
+  },
+
+  // HABIT CATEGORIES
+  categoryContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 9,
+    marginTop: 8,
+  },
+
+  categoryChip: {
+    backgroundColor: COLORS.sage,
+    paddingVertical: 10,
+    paddingHorizontal: 13,
+    borderRadius: 20,
+  },
+
+  selectedCategoryChip: {
+    backgroundColor: COLORS.maroon,
+  },
+
+  categoryText: {
+    color: COLORS.green,
+    fontSize: 12,
+    fontWeight: '600',
+  },
+
+  selectedCategoryText: {
+    color: COLORS.white,
+  },
+
+  // HABIT SUMMARY
+  statsRow: {
+    flexDirection: 'row',
+    gap: 9,
+    marginVertical: 20,
+  },
+
+  smallStatCard: {
+    flex: 1,
+    backgroundColor: COLORS.sage,
+    paddingVertical: 18,
+    paddingHorizontal: 5,
+    borderRadius: 15,
+    alignItems: 'center',
+  },
+
+  smallStatNumber: {
+    fontSize: 25,
+    fontWeight: 'bold',
+    color: COLORS.maroon,
+  },
+
+  smallStatLabel: {
+    color: COLORS.text,
+    fontSize: 10,
+    textAlign: 'center',
+    marginTop: 5,
+  },
+
+  // HABIT LIST
+  emptyHabits: {
+    alignItems: 'center',
+    paddingVertical: 30,
+  },
+
+  emptyHabitIcon: {
+    fontSize: 45,
+    marginBottom: 12,
+  },
+
+  emptyHabitTitle: {
+    color: COLORS.maroon,
+    fontSize: 17,
+    fontWeight: 'bold',
+    marginBottom: 10,
+  },
+
+  habitListItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.cream,
+    borderRadius: 13,
+    padding: 12,
+    marginTop: 12,
+  },
+
+  completedHabitItem: {
+    backgroundColor: COLORS.sage,
+  },
+
+  habitCheck: {
+    width: 35,
+    height: 35,
+    borderRadius: 20,
+    backgroundColor: COLORS.pink,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 10,
+  },
+
+  habitCheckText: {
+    color: COLORS.maroon,
+    fontSize: 19,
+    fontWeight: 'bold',
+  },
+
+  habitListInfo: {
+    flex: 1,
+  },
+
+  habitListName: {
+    color: COLORS.text,
+    fontSize: 14,
+    fontWeight: 'bold',
+  },
+
+  completedHabitText: {
+    textDecorationLine: 'line-through',
+  },
+
+  habitListCategory: {
+    color: COLORS.green,
+    fontSize: 11,
+    marginTop: 4,
+  },
+
+  habitStatus: {
+    color: COLORS.maroon,
+    fontSize: 10,
+    marginTop: 4,
+  },
+
+  habitActions: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+
+  habitActionButton: {
+    padding: 7,
+  },
+
+  // PROGRESS
+  progressMainCard: {
+    backgroundColor: COLORS.sage,
+    padding: 23,
+    borderRadius: 20,
+    marginTop: 20,
+    alignItems: 'center',
+  },
+
+  progressCardTitle: {
+    color: COLORS.green,
+    fontSize: 17,
+    fontWeight: 'bold',
+  },
+
+  progressPercentage: {
+    color: COLORS.maroon,
+    fontSize: 52,
+    fontWeight: 'bold',
+    marginVertical: 15,
+  },
+
+  progressBarBackground: {
+    height: 12,
+    width: '100%',
+    backgroundColor: '#E8DCD4',
+    borderRadius: 20,
+    overflow: 'hidden',
+    marginVertical: 12,
+  },
+
+  progressBarFill: {
+    height: '100%',
+    backgroundColor: COLORS.green,
+    borderRadius: 20,
+  },
+
+  progressDescription: {
+    color: COLORS.text,
+    fontSize: 12,
+    marginTop: 7,
+  },
+
+  progressHabitRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F0E7E0',
+  },
+
+  progressHabitInfo: {
+    flex: 1,
+  },
+
+  progressHabitName: {
+    color: COLORS.text,
+    fontSize: 14,
+    fontWeight: '600',
+  },
+
+  progressHabitStatus: {
+    color: COLORS.green,
+    fontSize: 12,
+    fontWeight: 'bold',
+  },
+
+  // CALENDAR
+  calendarCard: {
+    backgroundColor: COLORS.white,
+    borderRadius: 20,
+    padding: 15,
+    marginTop: 20,
+    elevation: 2,
+  },
+
+  calendarHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 20,
+  },
+
+  calendarArrow: {
+    backgroundColor: COLORS.pink,
+    width: 36,
+    height: 36,
+    borderRadius: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  calendarArrowText: {
+    color: COLORS.maroon,
+    fontSize: 26,
+    lineHeight: 30,
+  },
+
+  calendarMonth: {
+    color: COLORS.green,
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+
+  calendarGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+  },
+
+  calendarDayCell: {
+    width: '14.2857%',
+    height: 48,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  calendarWeekday: {
+    color: COLORS.maroon,
+    fontSize: 11,
+    fontWeight: 'bold',
+  },
+
+  calendarDate: {
+    width: 34,
+    height: 34,
+    borderRadius: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  calendarToday: {
+    backgroundColor: COLORS.maroon,
+  },
+
+  calendarDateText: {
+    color: COLORS.text,
+    fontSize: 13,
+  },
+
+  calendarTodayText: {
+    color: COLORS.white,
+    fontWeight: 'bold',
+  },
+
+  calendarTodayDot: {
+    width: 4,
+    height: 4,
+    backgroundColor: COLORS.white,
+    borderRadius: 5,
+    marginTop: 1,
+  },
+
+  calendarLegend: {
+    marginTop: 15,
+    flexDirection: 'row',
+    justifyContent: 'center',
+  },
+
+  calendarLegendItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+
+  calendarLegendDot: {
+    width: 9,
+    height: 9,
+    borderRadius: 5,
+    backgroundColor: COLORS.maroon,
+    marginRight: 7,
+  },
+
+  calendarLegendText: {
+    color: COLORS.text,
+    fontSize: 11,
+  },
+
+  calendarSummaryNumber: {
+    fontSize: 38,
+    color: COLORS.maroon,
+    fontWeight: 'bold',
+    marginTop: 12,
+  },
+
+  // WELLNESS
+  wellnessCard: {
+    backgroundColor: COLORS.sage,
+    borderRadius: 20,
+    padding: 22,
+    marginTop: 20,
+    alignItems: 'center',
+  },
+
+  wellnessIcon: {
+    fontSize: 40,
+    marginBottom: 10,
+  },
+
+  waterCount: {
+    color: COLORS.maroon,
+    fontSize: 42,
+    fontWeight: 'bold',
+    marginTop: 15,
+  },
+
+  waterProgressBackground: {
+    height: 12,
+    width: '100%',
+    backgroundColor: '#D8DED0',
+    borderRadius: 20,
+    overflow: 'hidden',
+    marginVertical: 15,
+  },
+
+  waterProgressFill: {
+    height: '100%',
+    backgroundColor: COLORS.green,
+    borderRadius: 20,
+  },
+
+  waterButtons: {
+    flexDirection: 'row',
+    gap: 25,
+    marginTop: 10,
+  },
+
+  waterButton: {
+    width: 48,
+    height: 48,
+    borderRadius: 25,
+    backgroundColor: COLORS.maroon,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  waterButtonText: {
+    color: COLORS.white,
+    fontSize: 27,
+    fontWeight: 'bold',
+  },
+
+  wellnessTask: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.cream,
+    padding: 14,
+    borderRadius: 13,
+    marginTop: 13,
+  },
+
+  wellnessTaskIcon: {
+    fontSize: 25,
+    marginRight: 12,
+  },
+
+  wellnessTaskTitle: {
+    color: COLORS.green,
+    fontSize: 14,
+    fontWeight: 'bold',
+  },
+
+  wellnessCheck: {
+    color: COLORS.maroon,
+    fontSize: 24,
+    fontWeight: 'bold',
+    marginLeft: 10,
+  },
+
+  wellnessSummary: {
+    backgroundColor: COLORS.pink,
+    padding: 14,
+    borderRadius: 12,
+    marginTop: 20,
+  },
+
+  wellnessSummaryText: {
+    color: COLORS.maroon,
+    textAlign: 'center',
+    fontWeight: 'bold',
+    fontSize: 12,
+  },
+
 });
-
