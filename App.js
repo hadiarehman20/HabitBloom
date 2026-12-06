@@ -22,18 +22,80 @@ const COLORS = {
   text: '#554E49',
   white: '#FFFFFF',
 };
-
-
 export default function App() {
   const [screen, setScreen] = useState('home');
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
+  // Habit states
+  const [habits, setHabits] = useState([]);
+  const [editingHabit, setEditingHabit] = useState(null);
+
+  // Navigation
   const openLogin = () => setScreen('login');
   const openHome = () => setScreen('home');
   const openRegister = () => setScreen('register');
+  const openDashboard = () => setScreen('dashboard');
+
+  // Open Add Habit screen
+  const openAddHabit = () => {
+    setEditingHabit(null);
+    setScreen('addHabit');
+  };
+
+  // Save new habit or update existing habit
+  const saveHabit = (habitData) => {
+    if (editingHabit) {
+      setHabits(previous =>
+        previous.map(habit =>
+          habit.id === editingHabit.id
+            ? { ...habitData, id: editingHabit.id, completed: editingHabit.completed }
+            : habit
+        )
+      );
+    } else {
+      setHabits(previous => [
+        ...previous,
+        {
+          ...habitData,
+          id: Date.now(),
+          completed: false,
+        },
+      ]);
+    }
+
+    setEditingHabit(null);
+    setScreen('dashboard');
+  };
+
+  // Edit habit
+  const editHabit = (habit) => {
+    setEditingHabit(habit);
+    setScreen('addHabit');
+  };
+
+  // Delete habit
+  const deleteHabit = (id) => {
+    Alert.alert(
+      'Delete Habit',
+      'Are you sure you want to delete this habit?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: () => {
+            setHabits(previous =>
+              previous.filter(habit => habit.id !== id)
+            );
+          },
+        },
+      ]
+    );
+  };
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -50,15 +112,17 @@ export default function App() {
       ) : screen === 'login' ? (
         <LoginScreen
           onBack={openHome}
+          onSuccess={openDashboard}
           email={email}
           setEmail={setEmail}
           password={password}
           setPassword={setPassword}
         />
-      ) : (
+      ) : screen === 'register' ? (
         <RegisterScreen
           onBack={openHome}
           onLogin={openLogin}
+          onSuccess={openDashboard}
           fullName={fullName}
           setFullName={setFullName}
           email={email}
@@ -68,10 +132,27 @@ export default function App() {
           confirmPassword={confirmPassword}
           setConfirmPassword={setConfirmPassword}
         />
+      ) : screen === 'addHabit' ? (
+        <AddHabitScreen
+          onBack={() => setScreen('dashboard')}
+          onSave={saveHabit}
+          editingHabit={editingHabit}
+        />
+      ) : (
+        <DashboardScreen
+          name={fullName || 'Bloom'}
+          email={email}
+          habits={habits}
+          onLogout={openHome}
+          onAddHabit={openAddHabit}
+          onEditHabit={editHabit}
+          onDeleteHabit={deleteHabit}
+        />
       )}
     </SafeAreaView>
   );
 }
+
 // HOME SCREEN
 function HomeScreen({ onLogin, onGetStarted }) {
   return (
@@ -102,10 +183,9 @@ function HomeScreen({ onLogin, onGetStarted }) {
 
       {/* Hero Section */}
       <View style={styles.heroSection}>
-
         <View style={styles.heroContent}>
           <Text style={styles.eyebrow}>
-            ✿  A FRESH START EVERY DAY
+            ✿ A FRESH START EVERY DAY
           </Text>
 
           <Text style={styles.heroTitle}>
@@ -148,7 +228,6 @@ function HomeScreen({ onLogin, onGetStarted }) {
           style={styles.heroImage}
           resizeMode="cover"
         />
-
       </View>
 
       {/* Inspirational Quote */}
@@ -159,8 +238,8 @@ function HomeScreen({ onLogin, onGetStarted }) {
 
         <View style={styles.quoteBox}>
           <Text style={styles.quoteText}>
-            ❝  Small, consistent actions create the biggest
-            changes.  ✿
+            ❝ Small, consistent actions create the biggest
+            changes. ✿
           </Text>
         </View>
       </View>
@@ -172,9 +251,8 @@ function HomeScreen({ onLogin, onGetStarted }) {
         </Text>
 
         <Text style={styles.featuresHeading}>
-          Make Every Day <Text style={styles.maroonText}>
-            Count
-          </Text>
+          Make Every Day{' '}
+          <Text style={styles.maroonText}>Count</Text>
         </Text>
 
         <Text style={styles.featuresSubtitle}>
@@ -182,7 +260,6 @@ function HomeScreen({ onLogin, onGetStarted }) {
         </Text>
 
         <View style={styles.featureCards}>
-
           <View style={[styles.featureCard, styles.sageCard]}>
             <Text style={styles.featureIcon}>✓</Text>
             <View style={styles.featureContent}>
@@ -218,7 +295,6 @@ function HomeScreen({ onLogin, onGetStarted }) {
             </View>
             <Text style={styles.decorativeFlower}>✿</Text>
           </View>
-
         </View>
       </View>
 
@@ -229,7 +305,6 @@ function HomeScreen({ onLogin, onGetStarted }) {
           Small steps. Beautiful growth. ♡
         </Text>
       </View>
-
     </ScrollView>
   );
 }
@@ -237,11 +312,31 @@ function HomeScreen({ onLogin, onGetStarted }) {
 // LOGIN SCREEN
 function LoginScreen({
   onBack,
+  onSuccess,
   email,
   setEmail,
   password,
   setPassword,
 }) {
+  const handleLogin = () => {
+    if (!email.trim() || !password.trim()) {
+      Alert.alert(
+        'Missing Details',
+        'Please enter your email and password.'
+      );
+      return;
+    }
+
+    onSuccess();
+  };
+
+  const handleForgotPassword = () => {
+    Alert.alert(
+      'Forgot Password',
+      'Password recovery will be added later.'
+    );
+  };
+
   return (
     <ScrollView
       style={styles.container}
@@ -249,12 +344,15 @@ function LoginScreen({
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
     >
+      {/* Logo */}
       <Pressable onPress={onBack}>
         <Text style={styles.logo}>HabitBloom</Text>
       </Pressable>
 
+      {/* Flower Decoration */}
       <Text style={styles.loginFlower}>🌷</Text>
 
+      {/* Heading */}
       <Text style={styles.loginHeading}>
         Welcome Back!
       </Text>
@@ -263,9 +361,11 @@ function LoginScreen({
         Your journey of growth continues here.
       </Text>
 
+      {/* Login Form */}
       <View style={styles.loginCard}>
-
-        <Text style={styles.inputLabel}>Email Address</Text>
+        <Text style={styles.inputLabel}>
+          Email Address
+        </Text>
 
         <TextInput
           style={styles.input}
@@ -275,9 +375,12 @@ function LoginScreen({
           onChangeText={setEmail}
           keyboardType="email-address"
           autoCapitalize="none"
+          autoCorrect={false}
         />
 
-        <Text style={styles.inputLabel}>Password</Text>
+        <Text style={styles.inputLabel}>
+          Password
+        </Text>
 
         <TextInput
           style={styles.input}
@@ -288,54 +391,46 @@ function LoginScreen({
           secureTextEntry
         />
 
+        {/* Forgot Password */}
         <Pressable
           style={styles.forgotButton}
-          onPress={() =>
-            Alert.alert('Forgot Password', 'Password recovery will be added later.')
-          }
+          onPress={handleForgotPassword}
         >
           <Text style={styles.forgotText}>
             Forgot Password?
           </Text>
         </Pressable>
 
+        {/* Login Button */}
         <Pressable
           style={styles.primaryLoginButton}
-          onPress={() =>
-            Alert.alert(
-              'HabitBloom',
-              'Login functionality will be connected later.'
-            )
-          }
+          onPress={handleLogin}
         >
           <Text style={styles.primaryButtonText}>
             Login
           </Text>
         </Pressable>
-
       </View>
 
+      {/* Quote */}
       <Text style={styles.loginQuote}>
         "Trust the timing of your bloom."
       </Text>
 
+      {/* Back to Home */}
       <Pressable onPress={onBack}>
         <Text style={styles.backHome}>
           ← Back to Home
         </Text>
       </Pressable>
-
     </ScrollView>
   );
-}
-
-// ===============================
-// REGISTER SCREEN
-// ===============================
+}// REGISTER SCREEN
 
 function RegisterScreen({
   onBack,
   onLogin,
+  onSuccess,
   fullName,
   setFullName,
   email,
@@ -618,6 +713,254 @@ function RegisterScreen({
     </ScrollView>
   );
 }
+//dashboard
+
+function DashboardScreen({
+  name,
+  email,
+  habits,
+  onLogout,
+  onAddHabit,
+  onEditHabit,
+  onDeleteHabit,
+}) {
+  const completed = habits.filter(habit => habit.completed).length;
+
+  const progress = habits.length > 0
+    ? Math.round((completed / habits.length) * 100)
+    : 0;
+
+  return (
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.dashboardPage}
+      showsVerticalScrollIndicator={false}
+    >
+      <View style={styles.dashboardHeader}>
+        <Text style={styles.dashboardLogo}>✿ HabitBloom</Text>
+        <Text style={styles.dashboardProfile}>🌸</Text>
+      </View>
+
+      <Text style={styles.dashboardEyebrow}>
+        YOUR PERSONAL SPACE
+      </Text>
+
+      <Text style={styles.dashboardTitle}>Dashboard</Text>
+
+      <View style={styles.dashboardWelcome}>
+        <Text style={styles.dashboardEyebrow}>
+          A FRESH START, A NEW DAY
+        </Text>
+
+        <Text style={styles.dashboardGreeting}>
+          Good Day, {name.split(' ')[0]}! 🌷
+        </Text>
+
+        <Text style={styles.dashboardSubtitle}>
+          Small steps today, beautiful changes tomorrow.
+        </Text>
+
+        <Text style={styles.dashboardEmail}>{email}</Text>
+      </View>
+
+      <View style={styles.dashboardQuote}>
+        <Text style={styles.dashboardQuoteText}>
+          ❝ Trust the timing of your bloom. Keep growing,
+          one habit at a time. ✿
+        </Text>
+      </View>
+
+      {/* Today's Goals */}
+      <View style={styles.dashboardCard}>
+        <Text style={styles.dashboardCardTitle}>
+          Today's Goals
+        </Text>
+
+        <Text style={styles.dashboardCardSubtitle}>
+          Make today count
+        </Text>
+
+        {habits.length === 0 ? (
+          <Text style={styles.dashboardCardSubtitle}>
+            No habits yet. Start by adding your first habit! 🌱
+          </Text>
+        ) : (
+          habits.map(habit => (
+            <View key={habit.id} style={styles.habitRow}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.dashboardGoal}>
+                  {habit.completed ? '☑' : '□'}  {habit.name}
+                </Text>
+
+                <Text style={styles.dashboardCardSubtitle}>
+                  {habit.category}
+                </Text>
+              </View>
+
+              <Pressable onPress={() => onEditHabit(habit)}>
+                <Text>✏️</Text>
+              </Pressable>
+
+              <Pressable onPress={() => onDeleteHabit(habit.id)}>
+                <Text>🗑️</Text>
+              </Pressable>
+            </View>
+          ))
+        )}
+
+        <Pressable
+          style={styles.primaryLoginButton}
+          onPress={onAddHabit}
+        >
+          <Text style={styles.primaryButtonText}>
+            + Add New Habit
+          </Text>
+        </Pressable>
+      </View>
+
+      {/* Daily Balance */}
+      <Text style={styles.dashboardSectionTitle}>
+        Your Daily Space
+      </Text>
+
+      <View style={styles.dashboardCard}>
+        <Text style={styles.dashboardCardTitle}>
+          Daily Balance
+        </Text>
+
+        <Text style={styles.dashboardCardSubtitle}>
+          Your overall wellness
+        </Text>
+
+        <Text style={styles.dashboardProgress}>
+          {progress}%
+        </Text>
+
+        <Text style={styles.dashboardStatHint}>
+          COMPLETED
+        </Text>
+      </View>
+
+      {/* Wellness Corner */}
+      <Text style={styles.dashboardSectionTitle}>
+        Your Wellness Corner
+      </Text>
+
+      {[
+        ['👟', 'Keep Moving', 'Every little step matters.'],
+        ['💧', 'Stay Hydrated', 'Remember to drink water.'],
+        ['🧘', 'Find your calm', 'Take time to breathe.'],
+        ['🌙', 'Rest Well', 'Give your body time to recover.'],
+      ].map(([icon, title, description]) => (
+        <View
+          style={styles.dashboardWellnessCard}
+          key={title}
+        >
+          <Text style={styles.dashboardStatIcon}>{icon}</Text>
+
+          <View style={{ flex: 1 }}>
+            <Text style={styles.dashboardCardTitle}>
+              {title}
+            </Text>
+
+            <Text style={styles.dashboardCardSubtitle}>
+              {description}
+            </Text>
+          </View>
+        </View>
+      ))}
+
+      <Pressable
+        style={styles.dashboardLogout}
+        onPress={onLogout}
+      >
+        <Text style={styles.dashboardLogoutText}>
+          ↪ Logout
+        </Text>
+      </Pressable>
+    </ScrollView>
+  );
+}
+
+function AddHabitScreen({ onBack, onSave, editingHabit }) {
+  const [habitName, setHabitName] = useState(
+    editingHabit?.name || ''
+  );
+
+  const [category, setCategory] = useState(
+    editingHabit?.category || ''
+  );
+
+  const handleSave = () => {
+    if (!habitName.trim() || !category.trim()) {
+      Alert.alert(
+        'Missing Details',
+        'Please enter a habit name and category.'
+      );
+      return;
+    }
+
+    onSave({
+      name: habitName.trim(),
+      category: category.trim(),
+    });
+  };
+
+  return (
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.dashboardPage}
+      keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
+    >
+      <Pressable onPress={onBack}>
+        <Text style={styles.backHome}>
+          ← Back to Dashboard
+        </Text>
+      </Pressable>
+
+      <Text style={styles.dashboardTitle}>
+        {editingHabit ? 'Edit Your Habit' : 'Create a New Habit'} 🌷
+      </Text>
+
+      <Text style={styles.dashboardSubtitle}>
+        Small steps create beautiful changes.
+      </Text>
+
+      <View style={styles.dashboardCard}>
+        <Text style={styles.inputLabel}>Habit Name</Text>
+
+        <TextInput
+          style={styles.input}
+          placeholder="e.g. Morning Walk"
+          placeholderTextColor="#A49A91"
+          value={habitName}
+          onChangeText={setHabitName}
+        />
+
+        <Text style={styles.inputLabel}>Category</Text>
+
+        <TextInput
+          style={styles.input}
+          placeholder="e.g. Fitness, Study, Wellness"
+          placeholderTextColor="#A49A91"
+          value={category}
+          onChangeText={setCategory}
+        />
+
+        <Pressable
+          style={styles.primaryLoginButton}
+          onPress={handleSave}
+        >
+          <Text style={styles.primaryButtonText}>
+            {editingHabit ? 'Update Habit' : 'Save Habit'}
+          </Text>
+        </Pressable>
+      </View>
+    </ScrollView>
+  );
+}
+
 
 // STYLES
 const styles = StyleSheet.create({
@@ -882,6 +1225,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     marginTop: 8,
   },
+  
 
 // Login styles
 loginPage: {
@@ -1337,4 +1681,169 @@ loginPage: {
     fontSize: 13,
   },
 
+  dashboardPage: {
+    padding: 20,
+    paddingBottom: 40,
+  },
+  dashboardHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 25,
+  },
+  dashboardLogo: {
+    fontSize: 23,
+    color: COLORS.green,
+    fontFamily: 'serif',
+    fontWeight: 'bold',
+  },
+  dashboardProfile: {
+    fontSize: 30,
+    backgroundColor: COLORS.pink,
+    borderRadius: 30,
+    padding: 8,
+  },
+  dashboardEyebrow: {
+    color: COLORS.maroon,
+    fontSize: 10,
+    letterSpacing: 2,
+    fontWeight: 'bold',
+    marginBottom: 8,
+  },
+  dashboardTitle: {
+    fontSize: 34,
+    color: COLORS.green,
+    fontFamily: 'serif',
+    marginBottom: 22,
+  },
+  dashboardWelcome: {
+    backgroundColor: COLORS.sage,
+    padding: 20,
+    borderRadius: 18,
+    marginBottom: 18,
+  },
+  dashboardGreeting: {
+    fontSize: 27,
+    color: COLORS.green,
+    fontFamily: 'serif',
+    fontWeight: 'bold',
+    marginVertical: 8,
+  },
+  dashboardSubtitle: {
+    color: COLORS.text,
+    fontSize: 13,
+  },
+  dashboardEmail: {
+    color: COLORS.maroon,
+    fontSize: 11,
+    marginTop: 10,
+  },
+  dashboardQuote: {
+    backgroundColor: COLORS.maroon,
+    padding: 22,
+    borderRadius: 16,
+    marginBottom: 20,
+  },
+  dashboardQuoteText: {
+    color: COLORS.white,
+    fontSize: 15,
+    fontFamily: 'serif',
+    fontStyle: 'italic',
+    textAlign: 'center',
+    lineHeight: 24,
+  },
+  dashboardStats: {
+    gap: 12,
+    marginBottom: 25,
+  },
+  dashboardStatCard: {
+    backgroundColor: COLORS.white,
+    padding: 17,
+    borderRadius: 17,
+    elevation: 2,
+  },
+  dashboardStatIcon: {
+    fontSize: 25,
+    marginBottom: 8,
+  },
+  dashboardStatLabel: {
+    color: COLORS.text,
+    fontSize: 10,
+    letterSpacing: 1,
+  },
+  dashboardStatNumber: {
+    color: COLORS.green,
+    fontFamily: 'serif',
+    fontSize: 27,
+    fontWeight: 'bold',
+    marginTop: 5,
+  },
+  dashboardStatHint: {
+    color: COLORS.text,
+    fontSize: 11,
+    marginTop: 3,
+  },
+  dashboardSectionTitle: {
+    color: COLORS.green,
+    fontFamily: 'serif',
+    fontSize: 25,
+    fontWeight: 'bold',
+    marginBottom: 14,
+    marginTop: 8,
+  },
+  dashboardCard: {
+    backgroundColor: COLORS.white,
+    padding: 20,
+    borderRadius: 18,
+    marginBottom: 15,
+    elevation: 2,
+  },
+  dashboardCardTitle: {
+    color: COLORS.green,
+    fontFamily: 'serif',
+    fontSize: 21,
+    fontWeight: 'bold',
+  },
+  dashboardCardSubtitle: {
+    color: COLORS.text,
+    fontSize: 12,
+    marginTop: 6,
+  },
+  dashboardProgress: {
+    color: COLORS.maroon,
+    fontSize: 38,
+    fontFamily: 'serif',
+    textAlign: 'center',
+    marginTop: 18,
+  },
+  dashboardGoal: {
+    color: COLORS.text,
+    fontSize: 14,
+    marginTop: 17,
+  },
+  dashboardWellnessCard: {
+    backgroundColor: COLORS.white,
+    padding: 17,
+    borderRadius: 16,
+    marginBottom: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 13,
+  },
+  dashboardLogout: {
+    backgroundColor: COLORS.pink,
+    padding: 16,
+    borderRadius: 15,
+    alignItems: 'center',
+    marginTop: 20,
+  },
+  dashboardLogoutText: {
+    color: COLORS.maroon,
+    fontSize: 15,
+    fontWeight: 'bold',
+  },
+  
+
+  
 });
+
