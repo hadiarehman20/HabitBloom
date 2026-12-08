@@ -42,6 +42,7 @@ export default function App() {
   const openProgress = () => setScreen('progress');
   const openCalendar = () => setScreen('calendar');
   const openWellness = () => setScreen('wellness');
+  const openAdmin = () => setScreen('admin');
 
   const openAddHabit = () => {
     setEditingHabit(null);
@@ -125,6 +126,7 @@ export default function App() {
         <HomeScreen
           onLogin={openLogin}
           onGetStarted={openRegister}
+           onAdmin={openAdmin}
         />
       ) : screen === 'login' ? (
         <LoginScreen
@@ -170,6 +172,8 @@ export default function App() {
         <CalendarScreen habits={habits} onBack={openDashboard} />
       ) : screen === 'wellness' ? (
         <WellnessScreen onBack={openDashboard} />
+      ): screen === 'admin' ? (
+        <AdminDashboardScreen onBack={openHome} />
       ) : (
         <DashboardScreen
           name={fullName || 'Bloom'}
@@ -190,7 +194,7 @@ export default function App() {
 }
 
 // HOME SCREEN
-function HomeScreen({ onLogin, onGetStarted }) {
+function HomeScreen({ onLogin, onGetStarted, onAdmin }) {
   return (
     <ScrollView
       style={styles.container}
@@ -213,6 +217,9 @@ function HomeScreen({ onLogin, onGetStarted }) {
 
           <Pressable onPress={onGetStarted}>
             <Text style={styles.navText}>Get Started</Text>
+          </Pressable>
+          <Pressable onPress={onAdmin}>
+            <Text style={styles.navText}>Admin</Text>
           </Pressable>
         </View>
       </View>
@@ -1546,6 +1553,504 @@ function WellnessScreen({ onBack }) {
     </ScrollView>
   );
 }
+// ADMIN DASHBOARD
+function AdminDashboardScreen({ onBack }) {
+  const [activeTab, setActiveTab] = useState('Overview');
+
+  const tabs = [
+    'Overview',
+    'Users',
+    'Categories',
+    'Analytics',
+    'Profile',
+  ];
+
+  return (
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={{ padding: 20, paddingBottom: 40 }}
+      showsVerticalScrollIndicator={false}
+    >
+      {/* Admin Header */}
+      <View style={{
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: 25,
+      }}>
+        <View>
+          <Text style={{
+            color: COLORS.maroon,
+            fontSize: 24,
+            fontWeight: 'bold',
+          }}>
+            ✿ HabitBloom
+          </Text>
+
+          <Text style={{ color: COLORS.text, fontSize: 12 }}>
+            ADMIN PANEL
+          </Text>
+        </View>
+
+        <Pressable onPress={onBack}>
+          <Text style={{ color: COLORS.maroon, fontWeight: 'bold' }}>
+            ← Home
+          </Text>
+        </Pressable>
+      </View>
+
+      <Text style={{
+        color: COLORS.green,
+        fontSize: 13,
+        fontWeight: 'bold',
+      }}>
+        WELCOME BACK, ADMIN
+      </Text>
+
+      <Text style={{
+        color: COLORS.maroon,
+        fontSize: 28,
+        fontWeight: 'bold',
+        marginTop: 5,
+      }}>
+        Admin Dashboard
+      </Text>
+
+      <Text style={{
+        color: COLORS.text,
+        marginTop: 8,
+        marginBottom: 20,
+      }}>
+        Manage your HabitBloom platform.
+      </Text>
+
+      {/* Admin Navigation Tabs */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={{ marginBottom: 25 }}
+      >
+        {tabs.map(tab => (
+          <Pressable
+            key={tab}
+            onPress={() => setActiveTab(tab)}
+            style={{
+              backgroundColor:
+                activeTab === tab ? COLORS.maroon : COLORS.pink,
+              paddingVertical: 11,
+              paddingHorizontal: 16,
+              borderRadius: 20,
+              marginRight: 8,
+            }}
+          >
+            <Text style={{
+              color: activeTab === tab ? COLORS.white : COLORS.maroon,
+              fontWeight: 'bold',
+            }}>
+              {tab}
+            </Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+
+      {/* Overview Section */}
+      {activeTab === 'Overview' && (
+        <View>
+          <Text style={{
+            color: COLORS.green,
+            fontSize: 20,
+            fontWeight: 'bold',
+            marginBottom: 15,
+          }}>
+            Platform Overview 🌿
+          </Text>
+
+          <View style={{
+            backgroundColor: COLORS.sage,
+            padding: 20,
+            borderRadius: 18,
+            marginBottom: 12,
+          }}>
+            <Text style={{ color: COLORS.text }}>
+              Total Registered Users
+            </Text>
+            <Text style={{
+              color: COLORS.maroon,
+              fontSize: 32,
+              fontWeight: 'bold',
+            }}>
+              128
+            </Text>
+          </View>
+
+          <View style={{
+            backgroundColor: COLORS.pink,
+            padding: 20,
+            borderRadius: 18,
+            marginBottom: 12,
+          }}>
+            <Text style={{ color: COLORS.text }}>
+            Total Habits Created
+            </Text>
+            <Text style={{
+              color: COLORS.maroon,
+              fontSize: 32,
+              fontWeight: 'bold',
+            }}>
+              342
+            </Text>
+          </View>
+
+          <View style={{
+            backgroundColor: COLORS.sage,
+            padding: 20,
+            borderRadius: 18,
+            marginBottom: 12,
+          }}>
+            <Text style={{ color: COLORS.text }}>
+              Active Users
+            </Text>
+            <Text style={{
+              color: COLORS.maroon,
+              fontSize: 32,
+              fontWeight: 'bold',
+            }}>
+              96
+            </Text>
+          </View>
+
+          <Text style={{
+            color: COLORS.text,
+            fontSize: 12,
+            marginTop: 10,
+            fontStyle: 'italic',
+          }}>
+            Demo figures for UI preview only.
+          </Text>
+        </View>
+      )}
+            {/* Users Section */}
+      {activeTab === 'Users' && (
+        <View>
+          <Text style={{
+            color: COLORS.green,
+            fontSize: 20,
+            fontWeight: 'bold',
+            marginBottom: 15,
+          }}>
+            Manage Users 👥
+          </Text>
+
+          {[
+            { id: 1, name: 'Ayesha Khan', email: 'ayesha@example.com' },
+            { id: 2, name: 'Sara Ahmed', email: 'sara@example.com' },
+            { id: 3, name: 'Maham Ali', email: 'maham@example.com' },
+            { id: 4, name: 'Zoya Malik', email: 'zoya@example.com' },
+          ].map(user => (
+            <View
+              key={user.id}
+              style={{
+                backgroundColor: COLORS.sage,
+                padding: 17,
+                borderRadius: 16,
+                marginBottom: 12,
+              }}
+            >
+              <Text style={{
+                color: COLORS.maroon,
+                fontSize: 16,
+                fontWeight: 'bold',
+              }}>
+                {user.name}
+              </Text>
+
+              <Text style={{
+                color: COLORS.text,
+                fontSize: 13,
+                marginTop: 5,
+              }}>
+                {user.email}
+              </Text>
+
+              <Text style={{
+                color: COLORS.green,
+                fontSize: 12,
+                marginTop: 8,
+              }}>
+                Registered Member
+              </Text>
+            </View>
+          ))}
+
+          <Text style={{
+            color: COLORS.text,
+            fontSize: 12,
+            fontStyle: 'italic',
+            marginTop: 5,
+          }}>
+            Sample users shown for UI demonstration only.
+          </Text>
+        </View>
+      )}
+            {/* Categories Section */}
+      {activeTab === 'Categories' && (
+        <View>
+          <Text style={{
+            color: COLORS.green,
+            fontSize: 20,
+            fontWeight: 'bold',
+            marginBottom: 15,
+          }}>
+            Manage Categories 🌱
+          </Text>
+
+          {[
+            'Health',
+            'Fitness',
+            'Personal Growth',
+            'Mindfulness',
+            'Study',
+            'Lifestyle',
+          ].map((category, index) => (
+            <View
+              key={index}
+              style={{
+                backgroundColor: COLORS.sage,
+                padding: 18,
+                borderRadius: 15,
+                marginBottom: 12,
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+              }}
+            >
+              <Text style={{
+                color: COLORS.maroon,
+                fontSize: 15,
+                fontWeight: 'bold',
+              }}>
+                {category}
+              </Text>
+
+              <Text style={{ color: COLORS.green }}>
+                Active
+              </Text>
+            </View>
+          ))}
+
+          <Text style={{
+            color: COLORS.text,
+            fontSize: 12,
+            fontStyle: 'italic',
+            marginTop: 8,
+          }}>
+            Categories displayed for UI demonstration only.
+          </Text>
+        </View>
+      )}
+            {/* Analytics Section */}
+      {activeTab === 'Analytics' && (
+        <View>
+          <Text style={{
+            color: COLORS.green,
+            fontSize: 20,
+            fontWeight: 'bold',
+            marginBottom: 15,
+          }}>
+            Platform Analytics 📊
+          </Text>
+
+          <View style={{
+            backgroundColor: COLORS.pink,
+            padding: 20,
+            borderRadius: 18,
+            marginBottom: 15,
+          }}>
+            <Text style={{
+              color: COLORS.text,
+              fontSize: 14,
+            }}>
+              Weekly User Engagement
+            </Text>
+
+            <Text style={{
+              color: COLORS.maroon,
+              fontSize: 32,
+              fontWeight: 'bold',
+              marginTop: 8,
+            }}>
+              72%
+            </Text>
+
+            <Text style={{
+              color: COLORS.text,
+              fontSize: 12,
+            }}>
+              Sample engagement rate
+            </Text>
+          </View>
+
+          <View style={{
+            backgroundColor: COLORS.sage,
+            padding: 20,
+            borderRadius: 18,
+          }}>
+            <Text style={{
+              color: COLORS.green,
+              fontSize: 17,
+              fontWeight: 'bold',
+              marginBottom: 18,
+            }}>
+              Weekly Activity
+            </Text>
+
+            {[
+              { day: 'Monday', value: 80 },
+              { day: 'Tuesday', value: 65 },
+              { day: 'Wednesday', value: 90 },
+              { day: 'Thursday', value: 55 },
+              { day: 'Friday', value: 75 },
+              { day: 'Saturday', value: 45 },
+              { day: 'Sunday', value: 60 },
+            ].map(item => (
+              <View key={item.day} style={{ marginBottom: 14 }}>
+                <View style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  marginBottom: 5,
+                }}>
+                  <Text style={{ color: COLORS.text }}>
+                    {item.day}
+                  </Text>
+
+                  <Text style={{ color: COLORS.maroon }}>
+                    {item.value}%
+                  </Text>
+                </View>
+
+                <View style={{
+                  height: 9,
+                  backgroundColor: COLORS.white,
+                  borderRadius: 10,
+                  overflow: 'hidden',
+                }}>
+                  <View style={{
+                    width: `${item.value}%`,
+                    height: '100%',
+                    backgroundColor: COLORS.green,
+                    borderRadius: 10,
+                  }} />
+                </View>
+              </View>
+            ))}
+          </View>
+
+          <Text style={{
+            color: COLORS.text,
+            fontSize: 12,
+            fontStyle: 'italic',
+            marginTop: 12,
+          }}>
+            Illustrative analytics for UI preview only.
+          </Text>
+        </View>
+      )}
+            {/* Admin Profile Section */}
+      {activeTab === 'Profile' && (
+        <View>
+          <Text style={{
+            color: COLORS.green,
+            fontSize: 20,
+            fontWeight: 'bold',
+            marginBottom: 15,
+          }}>
+            Admin Profile 👤
+          </Text>
+
+          <View style={{
+            backgroundColor: COLORS.sage,
+            padding: 25,
+            borderRadius: 20,
+            alignItems: 'center',
+          }}>
+            <Text style={{ fontSize: 55 }}>
+              🌸
+            </Text>
+
+            <Text style={{
+              color: COLORS.maroon,
+              fontSize: 21,
+              fontWeight: 'bold',
+              marginTop: 12,
+            }}>
+              HabitBloom Admin
+            </Text>
+
+            <Text style={{
+              color: COLORS.text,
+              fontSize: 13,
+              marginTop: 6,
+            }}>
+              admin@habitbloom.com
+            </Text>
+
+            <View style={{
+              backgroundColor: COLORS.pink,
+              paddingHorizontal: 18,
+              paddingVertical: 9,
+              borderRadius: 20,
+              marginTop: 15,
+            }}>
+              <Text style={{
+                color: COLORS.maroon,
+                fontWeight: 'bold',
+              }}>
+                Administrator
+              </Text>
+            </View>
+          </View>
+
+          <View style={{
+            backgroundColor: COLORS.pink,
+            padding: 18,
+            borderRadius: 15,
+            marginTop: 18,
+          }}>
+            <Text style={{
+              color: COLORS.maroon,
+              fontWeight: 'bold',
+              fontSize: 15,
+            }}>
+              Account Information
+            </Text>
+
+            <Text style={{
+              color: COLORS.text,
+              marginTop: 10,
+              lineHeight: 23,
+            }}>
+              Role: Administrator
+              {'\n'}
+              Access: Admin Dashboard
+              {'\n'}
+              Platform: HabitBloom
+            </Text>
+          </View>
+
+          <Text style={{
+            color: COLORS.text,
+            fontSize: 12,
+            fontStyle: 'italic',
+            marginTop: 15,
+          }}>
+            Profile details are placeholders for UI preview.
+          </Text>
+        </View>
+      )}
+          </ScrollView>
+  );
+}
+
 // HABITBLOOM STYLES
 const styles = StyleSheet.create({
 
